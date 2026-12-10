@@ -350,7 +350,6 @@
   /* Product renders (Blender, light studio background) */
   .product-card .shot.shot-photo { background: #f7f7f6; padding: 0; place-items: stretch; aspect-ratio: 16 / 10; }
   .card-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .how-film { display: block; width: 100%; max-width: 1000px; height: auto; margin-top: 32px; background: #f7f7f6; }
   .shot-photo > .card-photo { grid-area: 1 / 1; }
   .card-film { opacity: 0; transition: opacity .25s ease; }
   .card-film.is-live { opacity: 1; }
@@ -613,6 +612,16 @@
   .product-card .shot.shot-photo { position: relative; }
   .product-card .shot.shot-photo > .card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .how-sub { margin: -2px 0 28px; }
+  /* How it works: one short clip per step, beside its line. Clips have transparent backgrounds. */
+  .how-steps { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: how; }
+  .how-step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding: 44px 0; border-top: 1px solid var(--line); }
+  .how-step:first-child { border-top: 0; }
+  .how-num { font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--lime); margin: 0 0 10px; }
+  .how-text p { font-size: 22px; line-height: 1.4; margin: 0; }
+  .how-media { position: relative; aspect-ratio: 16 / 10; }
+  .how-media video, .how-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .how-pending { position: absolute; inset: 0; display: grid; place-items: center; border: 1.5px dashed rgba(255,255,255,0.18); color: var(--mute); font-size: 14px; letter-spacing: .02em; text-align: center; padding: 16px; }
+  @media (max-width: 820px) { .how-step { grid-template-columns: 1fr; gap: 18px; padding: 32px 0; } .how-text p { font-size: 19px; } }
 </style>
 </head>
 <body>
@@ -864,10 +873,9 @@
 
 <!-- ================= HOW IT WORKS ================= -->
 <div class="page" data-page="how-it-works">
-  <section class="page-hero"><div class="wrap prose">
+  <section class="page-hero"><div class="wrap">
     <h1>Hello, this is Grid.</h1>
-    <p class="lede how-sub">It's pretty simple, and that's pretty smart.</p>
-    <video id="howFilm" class="how-film" muted loop playsinline preload="none" poster="img/how/grid-led-playhead.webp" width="1200" height="750" aria-label="Grid from above: a column of white lights, the playhead, steps across the grid from left to right, over and over"><source src="img/how/grid-led-playhead.mp4" type="video/mp4"></video>
+    <ol class="how-steps" id="howSteps"></ol>
   </div></section>
 </div>
 
@@ -1397,13 +1405,8 @@
     current = name;
     pages.forEach((p) => p.classList.toggle("on", p.dataset.page === name));
     if (name === "home") playHero(); else { heroFilm.pause(); heroE.pause(); heroPill.hidden = true; }
-    // How it works film: plays only while its page is showing; reduced motion keeps the still.
-    const howFilm = document.getElementById("howFilm");
-    if (howFilm) {
-      if (name === "how-it-works" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        howFilm.preload = "auto"; const hp = howFilm.play(); if (hp && hp.catch) hp.catch(() => {});
-      } else howFilm.pause();
-    }
+    // How it works clips play only while their page is showing (and only the ones in view).
+    if (window.howPage) window.howPage(name === "how-it-works");
     const top = name === "product" ? "products" : ["setup", "guide", "shipping", "warranty"].includes(name) ? "support" : ["press", "careers"].includes(name) ? "about" : name;
     navLinks.forEach((a) => a.classList.toggle("active", a.dataset.r === top));
     document.getElementById("nav").classList.remove("open");
@@ -1918,6 +1921,89 @@
     const b = e.target.closest(".btn.primary, .cta .btn, .product-card");
     if (b) b.classList.add("cta-hovered");
   });
+</script>
+
+<script>
+/* How it works: one clip per step, beside its line. Add a clip by setting `clip` to its file id once
+   img/how/hiw-<id>.webm (VP9 alpha, Chrome/Firefox), hiw-<id>-hevc.mov (HEVC alpha, Safari) and
+   hiw-<id>-poster.webp exist. Steps without a clip show a placeholder. */
+(() => {
+  const STEPS = [
+    { clip: "00", text: "Grid helps make music pretty simple, and that's pretty smart." },
+    { clip: "01", text: "This is the playhead. This traveling light lets Grid see what is happening." },
+    { clip: "02", text: "You can adjust its speed and even send it backwards with this knob." },
+    { clip: null, id: "03", text: "Place a brick on the grid to hear a sound." },
+    { clip: null, id: "04", text: "Higher rows make higher sounds." },
+    { clip: null, id: "05", text: "Different color bricks sound like different instruments." },
+    { clip: null, id: "06", text: "Fill the grid in whatever way sounds good to you." },
+    { clip: null, id: "07", text: "If you like what you have made, keep it by removing the Card and placing a new one." },
+    { clip: null, id: "07b", text: "We also have instructional Cards with printed hints for how to get the music flowing. Just match bricks to the printed colors." },
+    { clip: null, id: "08", text: "If you're feeling stuck, you can get inspiration from the library of built-in examples." },
+    { clip: null, id: "10", text: "If you want to keep creating without bothering others, plug in headphones here. The same port can be used to plug in an external speaker if you want more sound." },
+    { clip: null, id: "11", text: "If you really want to take things to the next level, you can connect Grid to a laptop or mobile device via USB-C to continue your work in GarageBand or Ableton." },
+    { clip: null, id: "12", text: "Music brings people together, and if you have more than one Grid they can combine into a single session. Bring two Grids together and they will automatically merge into one layered surface with synced timing and shared effects. Join up to four the same way." },
+    { clip: null, id: "13", text: "Double tap the wide button and joined Grids will play back end to end, like a music train." },
+  ];
+  const list = document.getElementById("howSteps");
+  if (!list) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Safari can't show VP9 transparency; everyone else can't show HEVC transparency.
+  const ua = navigator.userAgent;
+  const safari = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(ua);
+  const vids = [];
+  STEPS.forEach((st, i) => {
+    const li = document.createElement("li");
+    li.className = "how-step";
+    const text = document.createElement("div");
+    text.className = "how-text";
+    text.innerHTML = '<div class="how-num">' + String(i + 1).padStart(2, "0") + '</div><p></p>';
+    text.querySelector("p").textContent = st.text;
+    const media = document.createElement("div");
+    media.className = "how-media";
+    if (st.clip) {
+      const base = "img/how/hiw-" + st.clip;
+      if (reduced) {
+        const img = document.createElement("img");
+        img.src = base + "-poster.webp"; img.alt = ""; img.loading = "lazy"; img.width = 1600; img.height = 1000;
+        media.appendChild(img);
+      } else {
+        const v = document.createElement("video");
+        v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+        v.poster = base + "-poster.webp"; v.width = 1600; v.height = 1000;
+        v.setAttribute("aria-hidden", "true");
+        v.dataset.src = safari ? base + "-hevc.mov" : base + ".webm";
+        media.appendChild(v); vids.push(v);
+      }
+    } else {
+      const p = document.createElement("div");
+      p.className = "how-pending";
+      p.textContent = "Clip coming soon";
+      media.appendChild(p);
+    }
+    li.append(text, media);
+    list.appendChild(li);
+  });
+  let active = false;
+  const inView = new Set();
+  const play = (v) => {
+    if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; }
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const v = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.5) { inView.add(v); if (active) { v.currentTime = 0; play(v); } }
+      else { inView.delete(v); v.pause(); }
+    });
+  }, { threshold: [0, 0.5] });
+  vids.forEach((v) => io.observe(v));
+  window.howPage = (on) => {
+    active = on;
+    if (on) inView.forEach(play); else vids.forEach((v) => v.pause());
+  };
+  if (location.hash.replace(/^#\/?/, "").startsWith("how-it-works")) window.howPage(true);
+})();
 </script>
 </body>
 </html>
