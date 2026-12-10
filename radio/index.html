@@ -1128,7 +1128,18 @@
   .push-button, #playPauseToggle .button-face { width: 257.4px !important; height: 257.4px !important; }
   .rb-hold-label { font-size: 42px; }
   /* Darker off state (was #4f504f) */
-  #playPauseToggle:not(.rb-held) .button-face { background: #3b3c3b; box-shadow: 0 0 0 2px #3b3c3b; }
+  #playPauseToggle:not(.rb-held) .button-face { background: #353635; box-shadow: 0 0 0 2px #353635; } /* another 10% darker (Dana) */
+  /* Chamfered rim: a sloped edge ring, lit from the top-left like the rest of the render */
+  #playPauseToggle .button-face { box-sizing: border-box; border: 12px solid transparent; }
+  #playPauseToggle:not(.rb-held) .button-face {
+    background: linear-gradient(#353635, #353635) padding-box,
+                linear-gradient(155deg, #8c8d8c 0%, #626362 35%, #2a2b2a 70%, #1a1b1a 100%) border-box;
+    box-shadow: 0 0 0 1.5px #1f201f, inset 0 2px 3px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.35);
+  }
+  #playPauseToggle.rb-held .button-face {
+    background: linear-gradient(#b2ff5a, #b2ff5a) padding-box,
+                linear-gradient(155deg, #dcffb0 0%, #b2ff5a 40%, #7fbf3a 75%, #5f9a28 100%) border-box;
+  }
   /* Grille cover: starts higher so its soft top edge clears the painted grille holes, and now runs
      left to the Card edge (1424) so it also covers the painted marks in the bottom-left corner.
      The left falloff matches the render's shadow along the Card edge. */
