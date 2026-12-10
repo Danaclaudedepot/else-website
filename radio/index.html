@@ -1118,6 +1118,14 @@
   .play-pause-dock { left: 1520.3px !important; top: 763px !important; }
   .push-button, #playPauseToggle .button-face { width: 234px !important; height: 234px !important; border-radius: 50% !important; }
   #playPauseToggle::before { border-radius: 50% !important; }
+
+  /* Dec 10, 2026 (Dana): no Volume control on the radio (it plays at the old default level,
+     half way; listeners use their own device volume). Hold sits at the center of the
+     right-hand panel: panel spans x 1416.8-1906.4, y 154.0-1107.7 in device coordinates. */
+  .dials-row .dial-wrap.rb-vol { display: none !important; }
+  .play-pause-dock { left: 1552.5px !important; top: 514px !important; }
+  /* With Hold moved up, start the grille cover higher so its soft top edge clears the painted grille holes. */
+  .rb-grille-mask { top: 640px; height: 461px; }
 </style>
 </head>
 <body class="rb-intro">
