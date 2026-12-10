@@ -1123,9 +1123,21 @@
      half way; listeners use their own device volume). Hold sits at the center of the
      right-hand panel: panel spans x 1416.8-1906.4, y 154.0-1107.7 in device coordinates. */
   .dials-row .dial-wrap.rb-vol { display: none !important; }
-  .play-pause-dock { left: 1552.5px !important; top: 514px !important; }
-  /* With Hold moved up, start the grille cover higher so its soft top edge clears the painted grille holes. */
-  .rb-grille-mask { top: 640px; height: 461px; }
+  /* Hold is 10% larger (257.4px) and stays centered on the panel (center 1669.5, 631). */
+  .play-pause-dock { left: 1540.8px !important; top: 502.3px !important; }
+  .push-button, #playPauseToggle .button-face { width: 257.4px !important; height: 257.4px !important; }
+  .rb-hold-label { font-size: 42px; }
+  /* Darker off state (was #4f504f) */
+  #playPauseToggle:not(.rb-held) .button-face { background: #3b3c3b; box-shadow: 0 0 0 2px #3b3c3b; }
+  /* Grille cover: starts higher so its soft top edge clears the painted grille holes, and now runs
+     left to the Card edge (1424) so it also covers the painted marks in the bottom-left corner.
+     The left falloff matches the render's shadow along the Card edge. */
+  .rb-grille-mask {
+    left: 1424px; top: 640px; width: 463px; height: 461px;
+    background:
+      linear-gradient(to right, rgba(0,0,0,.5) 0%, rgba(0,0,0,.4) 5%, rgba(0,0,0,.1) 13%, rgba(0,0,0,.03) 26%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 81%, rgba(0,0,0,.05) 89%, rgba(0,0,0,.16) 100%),
+      linear-gradient(to bottom, rgb(75,75,75) 0%, rgb(73,73,73) 30%, rgb(72,72,72) 47%, rgb(66,66,66) 72%, rgb(58,58,58) 100%);
+  }
 </style>
 </head>
 <body class="rb-intro">
