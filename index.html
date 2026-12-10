@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ELSE Grid Website</title>
+<meta name="description" content="Grid turns the bricks you already own into music. Place a brick, hear a note.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b2416; --bg2: #0f2e1d; --panel: #143826; --line: rgba(255,255,255,0.1);
+    --ink: #f4f6f1; --mute: rgba(244,246,241,0.62); --lime: #b2ff5a; --cyan: #8ff3ff;
+    --white: #f4f4ef; --red: #e5483b; --yellow: #f5b400; --green: #3fae49; --blue: #2f6fe0;
+    --radius: 0; --max: 1180px;
+    --font: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { max-width: 100%; height: auto; display: block; }
+  button, input, select, textarea { font: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime); }
+  h1, h2, h3 { line-height: 1.05; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(40px, 7vw, 84px); font-weight: 900; }
+  h2 { font-size: clamp(30px, 4.4vw, 52px); font-weight: 900; }
+  h3 { font-size: 21px; font-weight: 800; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: clamp(17px, 2vw, 21px); color: var(--mute); max-width: 640px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 99px; font-weight: 800; text-decoration: none; border: 0; cursor: pointer; font-size: 16px; }
+  .btn.primary { background: var(--lime); color: #10200f; }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.35); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  section.band { padding: clamp(56px, 9vw, 110px) 0; border-top: 1px solid var(--line); }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 26px; }
+  .card p { color: var(--mute); }
+  .chip { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border-radius: 0; background: rgba(178,255,90,0.14); color: var(--lime); }
+  .brick { display: inline-block; width: 14px; height: 14px; border-radius: 0; vertical-align: -2px; margin-right: 8px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18); }
+
+  /* ---------- Header ---------- */
+  .site-head { position: sticky; top: 0; z-index: 50; background: rgba(11,36,22,0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .site-head .wrap { display: flex; align-items: center; gap: 22px; height: 66px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 24px; letter-spacing: 0.04em; }
+  .logo-mark { display: grid; grid-template-columns: repeat(2, 10px); gap: 3px; }
+  .logo-mark i { width: 10px; height: 10px; border-radius: 0; }
+  .nav { display: flex; gap: 4px; margin-left: 8px; }
+  .nav a { text-decoration: none; padding: 8px 13px; border-radius: 99px; font-weight: 700; font-size: 15px; color: var(--mute); white-space: nowrap; }
+  .nav a:hover { color: var(--ink); }
+  .nav a.active { color: #10200f; background: var(--lime); }
+  .head-end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .head-end .btn { padding: 10px 18px; font-size: 14px; }
+  .onair { display: none; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border-radius: 99px; background: rgba(178,255,90,0.12); font-size: 13px; font-weight: 800; color: var(--lime); }
+  .onair.show { display: inline-flex; }
+  .onair .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); animation: pulse 1.6s infinite; }
+  .onair button { border: 0; background: rgba(255,255,255,0.1); color: var(--ink); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(178,255,90,0.55); } 100% { box-shadow: 0 0 0 9px rgba(178,255,90,0); } }
+  .menu-btn { display: none; background: none; border: 0; color: var(--ink); padding: 8px; cursor: pointer; }
+  @media (max-width: 960px) {
+    .nav { display: none; position: absolute; top: 66px; left: 0; right: 0; flex-direction: column; padding: 10px 16px 18px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .nav.open { display: flex; }
+    .nav a { font-size: 18px; padding: 12px 14px; }
+    .menu-btn { display: block; }
+    .head-end .btn { display: none; }
+  }
+
+  /* ---------- Pages ---------- */
+  .page { display: none; }
+  .page.on { display: block; animation: fade 260ms ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .page-hero { padding: clamp(48px, 8vw, 96px) 0 clamp(28px, 4vw, 48px); }
+
+  /* Home hero */
+  .hero { padding: clamp(40px, 7vw, 90px) 0 clamp(40px, 6vw, 70px); overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .hero h1 .hl { color: var(--lime); }
+  .hero-film { position: relative; margin: 0 -4%; }
+  .hero-film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: var(--bg); }
+  .hero-cta { display: flex; justify-content: center; margin-top: 28px; }
+
+  .steps { counter-reset: s; }
+  .steps .card { position: relative; padding-top: 64px; }
+  .steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: 22px; left: 26px; width: 30px; height: 30px; border-radius: 0; background: var(--lime); color: #10200f; font-weight: 900; display: grid; place-items: center; }
+
+  .legend { display: grid; gap: 10px; }
+  .legend div { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 0; background: rgba(255,255,255,0.04); }
+  .legend b { min-width: 74px; }
+  .legend span { color: var(--mute); }
+
+  .feature-split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .feature-split { grid-template-columns: 1fr; } }
+  .feature-visual { border-radius: 0; overflow: hidden; background: linear-gradient(160deg, #164a2d, #0d2a1a); border: 1px solid var(--line); aspect-ratio: 4 / 3; display: grid; place-items: center; position: relative; }
+  .radio-viz { width: 82%; }
+  .radio-viz .t { font-weight: 900; font-size: clamp(26px, 4vw, 40px); letter-spacing: 0.12em; }
+  .radio-viz .bar { height: 26px; border-radius: 0; margin: 18px 0 8px; background: linear-gradient(90deg, #7f8cff 0 14%, #d39a55 14% 26%, #ec6fa6 26% 44%, #4fc3f7 44% 60%, #3fae49 60% 72%, #f5c84c 72% 86%, #a1887f 86%); position: relative; }
+  .radio-viz .bar::after { content: "Live"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--lime); color: #10200f; font-weight: 800; font-size: 13px; padding: 3px 12px; border-radius: 0; box-shadow: 0 0 0 3px rgba(178,255,90,0.3); }
+  .radio-viz .hrs { display: flex; justify-content: space-between; color: var(--mute); font-size: 13px; }
+
+  /* Products */
+  .product-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
+  .product-card .shot { border-radius: 0; background: radial-gradient(circle at 50% 40%, #1c4c31, #10301f 70%); aspect-ratio: 16 / 10; display: grid; place-items: center; margin-bottom: 14px; overflow: hidden; }
+  .product-card .price { margin-top: auto; padding-top: 10px; font-weight: 800; }
+  .dotgrid { display: grid; gap: 3px; padding: 10px; border-radius: 0; background: #2b2d2f; box-shadow: 0 0 0 8px var(--cyan), 0 18px 30px rgba(0,0,0,0.35); }
+  .dotgrid i { width: 7px; height: 7px; border-radius: 50%; background: #3d4043; }
+  .dotgrid i.b { border-radius: 0; }
+  .compare { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare th, .compare td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .compare th { color: var(--mute); font-weight: 700; }
+  .compare thead th { color: var(--ink); font-size: 17px; font-weight: 900; }
+  .table-scroll { overflow-x: auto; }
+  .spec { display: grid; grid-template-columns: 180px 1fr; border-top: 1px solid var(--line); }
+  .spec div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .spec div:nth-child(odd) { color: var(--mute); font-weight: 700; }
+  .crumbs { font-size: 14px; color: var(--mute); margin-bottom: 18px; }
+  .crumbs a { text-decoration: none; }
+  .draft { font-size: 12px; font-weight: 800; color: #10200f; background: var(--yellow); padding: 3px 8px; border-radius: 0; margin-left: 8px; vertical-align: middle; letter-spacing: 0.04em; }
+
+  /* Embedded prototypes */
+  .embed-shell { border-radius: 0; overflow: hidden; border: 1px solid var(--line); background: #000; position: relative; height: min(84vh, 900px); min-height: 560px; }
+  .embed-shell iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .embed-cover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: linear-gradient(160deg, #164a2d, #0b2416); padding: 24px; }
+  .embed-cover p { color: var(--mute); max-width: 440px; margin: 0 auto 20px; }
+  .embed-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+  .embed-bar a { font-size: 14px; font-weight: 700; color: var(--mute); }
+  .tips { margin-top: 26px; }
+  @media (max-width: 700px) { #pgShell { height: auto; min-height: 0; aspect-ratio: 1 / 1; } }
+
+  /* Support */
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 18px 0; font-weight: 800; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--lime); }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--mute); padding-bottom: 8px; }
+  .search { width: 100%; max-width: 560px; padding: 16px 20px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.25); background: #10301f; color: var(--ink); font-size: 17px; }
+  .form { display: grid; gap: 14px; max-width: 620px; }
+  .form label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+  .form input, .form select, .form textarea { padding: 13px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22); background: #10301f; color: var(--ink); font-size: 16px; }
+  .form textarea { min-height: 130px; resize: vertical; }
+  .note { font-size: 14px; color: var(--mute); }
+  .ok { display: none; padding: 14px 18px; border-radius: 0; background: rgba(178,255,90,0.14); color: var(--lime); font-weight: 700; }
+  .ok.show { display: block; }
+  .prose { max-width: 760px; }
+  .prose h3 { margin-top: 30px; }
+  .prose p, .prose li { color: var(--mute); }
+
+  /* Waitlist band */
+  .cta { --band: #123a24; background: linear-gradient(160deg, #164a2d, #0d2a1a); border: 1px solid var(--line); color: var(--ink); border-radius: 0; padding: clamp(32px, 5vw, 60px); display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: center; }
+  .cta p { color: var(--mute); }
+  .cta form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cta input { flex: 1 1 220px; padding: 15px 18px; border-radius: 0; border: 0; font-size: 16px; }
+  .cta .btn { background: var(--lime); color: #10200f; }
+  .cta .ok { background: rgba(255,255,255,0.08); color: var(--ink); }
+  @media (max-width: 820px) { .cta { grid-template-columns: 1fr; } }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--line); padding: 56px 0 40px; margin-top: 40px; color: var(--mute); font-size: 15px; }
+  .foot { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 28px; }
+  @media (max-width: 860px) { .foot { grid-template-columns: 1fr 1fr; } }
+  .foot h4 { color: var(--ink); margin: 0 0 12px; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+  .legal { margin-top: 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ===== else. wordmark: one SVG symbol, recolored per use with CSS variables =====
+     --else-from = outermost line, --else-to = innermost line (the 8 lines in each
+     letter blend between them), --else-dot = the square. Set them on any .else-mark. */
+  .else-mark {
+    --else-from: #4788c8; --else-to: #c6d92c; --else-dot: #dde23d;
+    display: inline-block; height: 1em; width: auto; aspect-ratio: 340 / 116; vertical-align: middle; overflow: visible;
+  }
+  .er0 { fill: color-mix(in srgb, var(--else-to) 0%, var(--else-from)); }
+  .er1 { fill: color-mix(in srgb, var(--else-to) 14.29%, var(--else-from)); }
+  .er2 { fill: color-mix(in srgb, var(--else-to) 28.57%, var(--else-from)); }
+  .er3 { fill: color-mix(in srgb, var(--else-to) 42.86%, var(--else-from)); }
+  .er4 { fill: color-mix(in srgb, var(--else-to) 57.14%, var(--else-from)); }
+  .er5 { fill: color-mix(in srgb, var(--else-to) 71.43%, var(--else-from)); }
+  .er6 { fill: color-mix(in srgb, var(--else-to) 85.71%, var(--else-from)); }
+  .er7 { fill: color-mix(in srgb, var(--else-to) 100%, var(--else-from)); }
+  .else-dot { fill: var(--else-dot); }
+  .else--lime   { --else-from: #3fae49; --else-to: #b2ff5a; --else-dot: #b2ff5a; }
+  .else--bricks { --else-from: #e5483b; --else-to: #f5b400; --else-dot: #2f6fe0; }
+  .else--ice    { --else-from: #2f6fe0; --else-to: #8ff3ff; --else-dot: #f4f4ef; }
+  .else--mono   { --else-from: currentColor; --else-to: currentColor; --else-dot: currentColor; }
+  .logo .else-mark { height: 37px; }
+  /* Solid else. mark (brand/else_mark_small.svg) for small placements (header, footer), where the
+     eight fine lines get too thin and shimmer. Its own colors: letters #6abd45, square #f37421. */
+  .else-mark--sm { --else-sm-letters: #6abd45; --else-sm-dot: #f37421; }
+  .es-l { fill: var(--else-sm-letters); }
+  .es-dot { fill: var(--else-sm-dot); }
+  .else--mono.else-mark--sm { --else-sm-letters: currentColor; --else-sm-dot: currentColor; }
+  .logo .else-mark--sm { height: 32px; }
+  .logo-sub { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--mute); padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--line); }
+  /* Brand-asset playground */
+  .mark-stage { border-radius: 0; padding: clamp(36px, 7vw, 80px) 24px; display: grid; place-items: center; background: var(--stage-bg, #223e98); border: 1px solid var(--line); transition: background-color 300ms ease; }
+  .mark-stage .else-mark { height: clamp(70px, 16vw, 170px); }
+  .mark-ctrls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; margin-top: 18px; }
+  .mark-ctrls label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--mute); }
+  .mark-ctrls input[type=color] { width: 64px; height: 40px; border: 1.5px solid rgba(255,255,255,0.25); border-radius: 10px; background: none; padding: 3px; cursor: pointer; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  .presets button { border: 0; border-radius: 99px; padding: 9px 14px; font-weight: 800; font-size: 14px; cursor: pointer; background: rgba(255,255,255,0.08); color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+  .presets button .else-mark { height: 14px; }
+  .presets button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--lime); }
+  .snippet { margin-top: 18px; background: #081a10; border: 1px solid var(--line); border-radius: 0; padding: 14px 16px; font: 13px/1.5 ui-monospace, Menlo, monospace; color: #cfe; overflow-x: auto; white-space: pre; }
+  .fv-grid-ultra { aspect-ratio: 2 / 1; }
+  .fv-grid-ultra .hero-shot { width: 96%; }
+  .hero-shot { width: 92%; height: auto; display: block; margin: auto; filter: drop-shadow(0 18px 28px rgba(0,0,0,.45)); }
+  .pack-feature { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 32px; align-items: center; }
+  .pack-shot { border-radius: 0; overflow: hidden; background: #e9eae6; aspect-ratio: 16 / 11; display: grid; place-items: center; }
+  .pack-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pack-shot { background: #fff; }
+  .pack-feature .pack-shot img { object-fit: contain; }
+  @media (max-width: 700px) { .pack-feature { grid-template-columns: 1fr; gap: 20px; } }
+  .extras-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  @media (max-width: 1100px) { .extras-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 600px) { .extras-grid { grid-template-columns: 1fr; } }
+  .bundles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 22px 0 10px; }
+  .bundle { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; min-height: 44px; border: 0; border-radius: 12px; background: rgba(255,255,255,0.06); color: inherit; font: inherit; cursor: pointer; transition: background-color 150ms ease; }
+  .bundle:hover { background: rgba(255,255,255,0.11); }
+  .bundle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--lime); }
+  .bundle .bn { font-size: 14px; font-weight: 400; }
+  .bundle .bp { font-size: 20px; font-weight: 800; }
+  .bundle .bs { font-size: 13px; opacity: 0.75; }
+  .bundle[aria-checked="true"] { background: var(--lime); color: #10200f; }
+  .bundle[aria-checked="true"] .bn { font-weight: 800; }
+  .bundle[aria-checked="true"] .bs { opacity: 0.85; }
+  .bundle-note { color: var(--mute); font-size: 15px; margin: 0 0 20px; max-width: 52ch; }
+  @media (max-width: 600px) { .bundles { grid-template-columns: 1fr; } .bundle { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; } .bundle .bp { margin-left: auto; font-size: 18px; } .bundle .bs { flex-basis: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .bundle { transition: none; } }
+  .card-shot { width: 88%; height: 88%; object-fit: contain; display: block; filter: drop-shadow(0 12px 18px rgba(0,0,0,.4)); }
+  .product-card { border-radius: 18px; } /* cards that are links are interactive: rounded */
+  /* Support: Did you know + Ask */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dyk-h { font-weight: 900; margin-top: 6px; }
+  .dyk { max-width: 920px; }
+  .dyk-fact { font-size: clamp(22px, 2.9vw, 36px); font-weight: 700; line-height: 1.25; text-wrap: balance; min-height: 3.75em; margin: 0 0 10px;
+    opacity: 0; transform: translateY(10px); transition: opacity 600ms ease, transform 600ms ease; }
+  .dyk-fact.in { opacity: 1; transform: none; }
+  .dyk-ctrls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill-btn { font: inherit; font-size: 14px; font-weight: 700; padding: 10px 16px; min-height: 44px; border-radius: 99px; border: 0; cursor: pointer; background: var(--lime); color: #10200f; text-align: left; }
+  .pill-btn.quiet { background: rgba(255,255,255,0.09); color: var(--ink); }
+  .pill-btn.quiet:hover { background: rgba(255,255,255,0.16); }
+  .pill-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  .ask-h { margin-top: clamp(44px, 6vw, 72px); }
+  .ask { display: flex; gap: 10px; max-width: 720px; margin-top: 6px; }
+  .ask .search { max-width: none; flex: 1 1 auto; font-size: 17px; }
+  .ask-result { max-width: 820px; margin-top: 22px; }
+  .ask-result:empty { margin-top: 0; }
+  .ask-answer { background: var(--panel); border: 1px solid var(--line); padding: 22px 24px; }
+  .ask-answer h3 { margin-bottom: 10px; }
+  .ask-answer p { color: var(--ink); max-width: 68ch; }
+  .ask-answer p:last-child { margin-bottom: 0; }
+  .ask-answer a { color: var(--lime); }
+  .ask-applies { font-size: 14px; color: var(--mute) !important; }
+  .ask-related { margin-top: 16px; }
+  .ask-related-h { font-size: 14px; font-weight: 800; color: var(--mute); margin-bottom: 8px; }
+  .ask-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  a.card { border-radius: 18px; }
+  @media (max-width: 600px) { .ask { flex-direction: column; } .ask .btn { justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { .dyk-fact { transform: none; transition: opacity 200ms linear; } }
+
+  /* ===== Type refresh (Nov 29, 2026) =====
+     Reference: Swiss grotesk set large and regular, tight tracking, hairline rules.
+     Headings drop from 900 to 400; bold is kept for small labels, names and the selected item.
+     Accordions and the phone menu follow the reference: big regular rows, thin dividers,
+     round + buttons, right-aligned menu items. */
+  :root { --font: "Helvetica Neue", "Neue Haas Grotesk Text", Helvetica, "Inter Tight", Arial, sans-serif;
+    --hair: rgba(244,246,241,0.16); --track: -0.035em; }
+  body { font-size: 17px; line-height: 1.5; letter-spacing: -0.005em; }
+  h1, h2, h3 { font-weight: 400; letter-spacing: var(--track); line-height: 1.02; text-wrap: balance; }
+  h1 { font-size: clamp(44px, 7.6vw, 96px); letter-spacing: -0.045em; }
+  h2 { font-size: clamp(34px, 5vw, 60px); }
+  h3 { font-size: clamp(21px, 2vw, 25px); letter-spacing: -0.02em; line-height: 1.15; }
+  .lede { font-size: clamp(19px, 2.3vw, 26px); line-height: 1.3; letter-spacing: -0.02em; color: var(--mute); max-width: 30em; }
+  .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); margin-bottom: 10px; }
+  .chip { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+  .draft { letter-spacing: 0; font-weight: 700; }
+  .btn, .pill-btn { font-weight: 500; letter-spacing: -0.01em; }
+  .btn { font-size: 17px; }
+  section.band { border-top: 1px solid var(--hair); }
+  .card { padding: 28px; }
+  .card h3 { margin-bottom: 10px; }
+  .product-card .price, .bundle .bp { font-weight: 500; letter-spacing: -0.02em; }
+  .bundle .bp { font-size: 22px; }
+  .bundle[aria-checked="true"] .bn { font-weight: 700; }
+  .steps .card::before { font-weight: 500; }
+  .compare thead th { font-weight: 500; font-size: 19px; letter-spacing: -0.02em; }
+  .compare th, .spec div:nth-child(odd) { font-weight: 400; }
+  .compare th, .compare td, .spec div { border-color: var(--hair); }
+  .legend b { font-weight: 700; }
+  .radio-viz .t { font-weight: 400; letter-spacing: -0.03em; }
+
+  /* Header: regular-weight nav, bold only when selected */
+  .site-head { border-bottom-color: var(--hair); }
+  .nav a { font-weight: 400; font-size: 15px; letter-spacing: -0.01em; }
+  .nav a.active { font-weight: 700; }
+  .logo-sub { font-weight: 400; letter-spacing: -0.01em; text-transform: none; }
+  .onair { font-weight: 700; }
+  @media (max-width: 960px) {
+    .nav { padding: 8px max(5vw,16px) 24px; gap: 0; max-height: calc(100dvh - 66px); overflow-y: auto; }
+    .nav a { font-size: clamp(30px, 9.2vw, 60px); line-height: 1.05; overflow-wrap: anywhere; letter-spacing: -0.045em; font-weight: 400;
+      text-align: right; padding: 14px 0 12px; border-radius: 0; color: var(--ink); border-bottom: 1px solid var(--hair); }
+    .nav a:first-child { border-top: 1px solid var(--hair); }
+    .nav a.active { background: none; color: var(--lime); font-weight: 400; }
+  }
+
+  /* Accordions: big regular rows, hairline rules, round + */
+  details { background: none; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 0; margin: 0; }
+  details:last-of-type { border-bottom: 1px solid var(--hair); }
+  summary { font-weight: 400; font-size: clamp(22px, 3.2vw, 36px); letter-spacing: -0.035em; line-height: 1.1;
+    padding: 22px 0; align-items: center; border-radius: 0; }
+  summary::after { content: "+"; flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(244,246,241,0.08); color: var(--ink); font-size: 30px; font-weight: 300; line-height: 1; transition: transform 200ms ease, background-color 200ms ease; }
+  summary:hover::after { background: rgba(244,246,241,0.14); }
+  details[open] summary::after { content: "+"; transform: rotate(45deg); }
+  details > :not(summary) { max-width: 68ch; font-size: 17px; }
+  details p:last-child { padding-bottom: 22px; }
+  summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+
+  /* Did you know: set like the reference quote, regular and large; label in bold */
+  .dyk-h { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+  .dyk-fact { font-weight: 400; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.12; letter-spacing: -0.035em; min-height: 3.4em; }
+  .ask-related-h { font-weight: 700; }
+  .ask-answer p { font-size: 17px; }
+
+  /* Forms */
+  .form label, .mark-ctrls label { font-weight: 500; }
+  .search, .form input, .form select, .form textarea { letter-spacing: -0.01em; }
+
+  /* Footer */
+  footer { border-top-color: var(--hair); }
+  .foot h4 { text-transform: none; letter-spacing: -0.01em; font-size: 15px; font-weight: 700; }
+  .legal { letter-spacing: 0; }
+  @media (max-width: 600px) { summary::after { width: 44px; height: 44px; font-size: 26px; } }
+
+  /* Product cards: one shared scale (brick-stud pitch) so sizes compare truthfully; products sit on a common baseline */
+  .product-card .shot { place-items: end center; padding-bottom: 10%; aspect-ratio: 16 / 9; }
+  .product-card .shot .card-shot { height: auto; max-width: none; }
+
+  /* Product renders (Blender, light studio background) */
+  .product-card .shot.shot-photo { background: #f7f7f6; padding: 0; place-items: stretch; aspect-ratio: 16 / 10; }
+  .card-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .how-film { display: block; width: 100%; max-width: 1000px; height: auto; margin-top: 32px; background: #f7f7f6; }
+  .shot-photo > .card-photo { grid-area: 1 / 1; }
+  .card-film { opacity: 0; transition: opacity .25s ease; }
+  .card-film.is-live { opacity: 1; }
+  .pdp-gallery { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .pdp-main { background: #f7f7f6; aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; border-radius: 0; margin: 0; }
+  .pdp-main img { width: 100%; height: 100%; object-fit: contain; display: block; transition: opacity .25s ease; }
+  .pdp-main img.fading { opacity: 0; }
+  .pdp-main { position: relative; }
+  .pdp-main video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #f7f7f6; }
+  .pdp-main video[hidden], .pdp-main img[hidden] { display: none; }
+  .pdp-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; max-width: 100%; }
+  .pdp-thumb { padding: 0; border: 0; background: #f7f7f6; aspect-ratio: 1 / 1; cursor: pointer; border-radius: 6px; overflow: hidden; opacity: .72; transition: opacity .2s ease, box-shadow .2s ease; }
+  .pdp-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pdp-thumb:hover { opacity: .9; }
+  .pdp-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--accent, #b2ff5a); }
+  .pdp-thumb:focus-visible { outline: 3px solid #b2ff5a; outline-offset: 2px; }
+  .family-shot { margin: 0 0 28px; background: #f7f7f6; border-radius: 0; overflow: hidden; }
+  .family-shot img { width: 100%; height: auto; display: block; }
+  .extra-shot { background: #f7f7f6; aspect-ratio: 4 / 3; margin: -4px 0 14px; overflow: hidden; border-radius: 0; }
+  .extra-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* In-page full screen for the radio and playground */
+  .fs-toggle { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--mute); background: none; border: 0; padding: 6px 2px; cursor: pointer; border-radius: 99px; }
+  .fs-toggle:hover { color: #fff; }
+  .fs-toggle .fs-out { display: none; }
+  .embed-shell.is-full { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100vh; height: 100dvh; min-height: 0; aspect-ratio: auto; border: 0; }
+  html.embed-full, html.embed-full body { overflow: hidden; }
+  .fs-exit { display: none; position: absolute; z-index: 3; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 0; place-items: center; cursor: pointer; color: #fff; background: rgba(0, 0, 0, 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .fs-exit .fs-in { display: none; }
+  .fs-exit:hover { background: rgba(0, 0, 0, 0.75); }
+  .fs-exit:focus-visible, .fs-toggle:focus-visible { outline: 3px solid #b2ff5a; outline-offset: 2px; }
+  .embed-shell.is-full .fs-exit { display: grid; }
+
+  /* Legend bricks: side view of a building brick with its stud */
+  .legend div { gap: 20px; }
+  .legend .brick { position: relative; flex: none; width: 44px; height: 36px; margin: 0; background: none; box-shadow: none; vertical-align: middle; }
+  .legend .brick::before { content: ""; position: absolute; left: 12px; top: 0; width: 20px; height: 9px; background: var(--c); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset -4px 0 0 rgba(0,0,0,.16); }
+  .legend .brick::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; bottom: 0; background: var(--c); box-shadow: inset 0 3px 0 rgba(255,255,255,.3), inset -6px 0 0 rgba(0,0,0,.14), inset 0 -4px 0 rgba(0,0,0,.2); }
+
+  /* Legend styled like the ELSE Radio genre drop-down: one dark panel, names in their own color */
+  .legend { gap: 0; padding: 6px 8px; background: linear-gradient(160deg, #164a2d, #0d2a1a); border: 1px solid var(--line); }
+  .legend div { background: none; padding: 0 10px; min-height: 60px; gap: 18px; }
+  /* Labels match the phone menu: same font, size and tracking, left-aligned, white */
+  .legend div { min-height: 84px; gap: 22px; }
+  .legend span { color: var(--ink, #f4f4ef); font-size: clamp(30px, 9.2vw, 60px); line-height: 1.05; letter-spacing: -0.045em; font-weight: 400; text-align: left; }
+  .radio-promo { max-width: 760px; }
+  .radio-promo .feature-visual { margin: 28px 0; aspect-ratio: auto; background: none; border: 0; overflow: visible; display: block; }
+  #radioEq { display: block; width: 100%; height: auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent); mask-composite: intersect; }
+
+  /* CTA buttons: concentric rings, as on the ELSE Radio Tune in button. Five rings,
+     each stepping the button's fill toward the surface it sits on (--ring-on). */
+  .btn.primary, .cta .btn {
+    --fill: var(--lime); --ring-on: var(--bg); --rg: 3.5px;
+    background: var(--fill);
+    box-shadow:
+      0 0 0 var(--rg) color-mix(in srgb, var(--fill) 77%, var(--ring-on)),
+      0 0 0 calc(var(--rg) * 2) color-mix(in srgb, var(--fill) 57%, var(--ring-on)),
+      0 0 0 calc(var(--rg) * 3) color-mix(in srgb, var(--fill) 42%, var(--ring-on)),
+      0 0 0 calc(var(--rg) * 4) color-mix(in srgb, var(--fill) 29%, var(--ring-on)),
+      0 0 0 calc(var(--rg) * 5) color-mix(in srgb, var(--fill) 15%, var(--ring-on));
+    margin-block: calc(var(--rg) * 5);
+  }
+  .cta .btn { --fill: var(--lime); --ring-on: var(--band); color: #10200f; }
+  /* One pill size for every CTA (the small header button keeps its own size) */
+  .btn.primary, .cta .btn { width: 211px; max-width: 100%; padding: 14px 24px; justify-content: center; white-space: nowrap; }
+  .head-end .btn.primary { width: auto; padding: 10px 18px; }
+  .ask .btn, .cta form .btn { flex: none; }
+  .card .btn.primary { --ring-on: var(--panel); }
+  .embed-cover .btn.primary { --ring-on: #123f27; }
+  .head-end .btn.primary { --rg: 2px; margin-block: 0; }
+  .row:has(.btn.primary), .ask, .cta form { column-gap: 28px; row-gap: 26px; }
+  .btn.primary:focus-visible, .cta .btn:focus-visible { outline-offset: calc(var(--rg) * 5 + 3px); }
+
+  /* Dec 5, 2026: CTAs rest as a plain lime racetrack. With a mouse, hovering draws the
+     five rings outward one after another in quick succession (the space for them is
+     already reserved, so nothing shifts). Keyboard focus shows the rings at once. */
+  .btn.primary, .cta .btn {
+    --r1: color-mix(in srgb, var(--fill) 77%, var(--ring-on));
+    --r2: color-mix(in srgb, var(--fill) 57%, var(--ring-on));
+    --r3: color-mix(in srgb, var(--fill) 42%, var(--ring-on));
+    --r4: color-mix(in srgb, var(--fill) 29%, var(--ring-on));
+    --r5: color-mix(in srgb, var(--fill) 15%, var(--ring-on));
+    --rings: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2), 0 0 0 calc(var(--rg) * 3) var(--r3), 0 0 0 calc(var(--rg) * 4) var(--r4), 0 0 0 calc(var(--rg) * 5) var(--r5);
+    box-shadow: none;
+  }
+  @keyframes cta-rings {
+    0%   { box-shadow: 0 0 0 0 var(--r1); }
+    20%  { box-shadow: 0 0 0 var(--rg) var(--r1); }
+    40%  { box-shadow: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2); }
+    60%  { box-shadow: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2), 0 0 0 calc(var(--rg) * 3) var(--r3); }
+    80%  { box-shadow: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2), 0 0 0 calc(var(--rg) * 3) var(--r3), 0 0 0 calc(var(--rg) * 4) var(--r4); }
+    100% { box-shadow: var(--rings); }
+  }
+  @keyframes cta-rings-out {
+    0%   { box-shadow: var(--rings); }
+    20%  { box-shadow: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2), 0 0 0 calc(var(--rg) * 3) var(--r3), 0 0 0 calc(var(--rg) * 4) var(--r4); }
+    40%  { box-shadow: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2), 0 0 0 calc(var(--rg) * 3) var(--r3); }
+    60%  { box-shadow: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2); }
+    80%  { box-shadow: 0 0 0 var(--rg) var(--r1); }
+    100% { box-shadow: none; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn.primary:hover, .cta .btn:hover { box-shadow: var(--rings); animation: cta-rings 225ms steps(1, end) both; }
+    /* Rolling off plays the rings back out, outermost first (only after a first hover) */
+    .btn.primary.cta-hovered:not(:hover):not(:focus-visible), .cta .btn.cta-hovered:not(:hover):not(:focus-visible) { animation: cta-rings-out 225ms steps(1, end) both; }
+  }
+  .btn.primary:focus-visible, .cta .btn:focus-visible { box-shadow: var(--rings); }
+  @media (prefers-reduced-motion: reduce) {
+    .btn.primary:hover, .cta .btn:hover, .btn.primary.cta-hovered, .cta .btn.cta-hovered { animation: none !important; }
+  }
+
+  /* Phones: every CTA sits centered on its own line */
+  @media (max-width: 600px) {
+    main .btn.primary, .cta .btn { display: flex; margin-inline: auto; }
+    .row:has(.btn.primary) { flex-direction: column; align-items: center; }
+    .ask .btn, .cta form .btn { align-self: center; }
+    .cta form { flex-direction: column; }
+    .cta input { flex: 0 0 auto; }
+  }
+
+  /* Product Playground: one green panel (the playground's own field color)
+     behind the title, the full-screen control and the playground itself */
+  .pg-section { padding: clamp(28px, 5vw, 64px) 0 clamp(40px, 6vw, 80px); }
+  .pg-panel { background: #0d4a2c; }
+  .pg-head { padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px) 8px; }
+  .pg-head h1 { margin-top: 6px; }
+  .pg-panel .embed-bar { padding: 10px clamp(20px, 4vw, 48px) 16px; margin: 0; justify-content: flex-start; }
+  @media (max-width: 700px) { .pg-panel #pgShell { aspect-ratio: 4 / 5; } }
+  .pg-panel .embed-shell { border: 0; background: #0d4a2c; }
+
+  /* CTA spacing: every CTA has the same clear space (--cta-space) between its
+     outer ring and whatever is above it, and between its outer ring and the
+     edge of its section or card below, so it sits centered in its space. */
+  :root { --cta-space: 40px; }
+  main .btn.primary, .cta .btn { --ring: calc(var(--rg) * 5); margin-top: calc(var(--cta-space) + var(--ring)); margin-bottom: calc(var(--cta-space) + var(--ring)); }
+  .hero-cta { margin-top: 0; }
+  .hero:has(.hero-cta) { padding-bottom: 0; }
+  section.band:has(> .wrap > .btn.primary:last-child), section.band:has(> .wrap > .radio-promo > .btn.primary:last-child) { padding-bottom: 0; }
+  .card:has(> .btn.primary:last-child), .card:has(> div > .btn.primary:last-child) { padding-bottom: 0; }
+
+  /* Gaps in flex/grid parents add to the CTA's margin, so take them back out */
+  .cta form .btn, main .ask .btn { margin-top: calc(var(--cta-space) + var(--ring) - 26px); }
+  .form > div:has(> .btn.primary) { margin-top: -14px; }
+  /* The block above a CTA gives up its own bottom margin */
+  :has(+ .btn.primary), :has(+ .row > .btn.primary), :has(+ .hero-cta) { margin-bottom: 0; }
+  .row:has(> .btn.primary) { align-items: center; row-gap: 0; }
+  /* Keep a last CTA's bottom margin inside its section, card or band */
+  .radio-promo, .page-hero > .wrap:has(> .btn.primary:last-child), .support-hero > .wrap { display: flow-root; }
+  .cta { padding-bottom: 0; }
+  .page-hero:has(> .wrap > .btn.primary:last-child), .page-hero:has(.form .btn.primary), .support-hero { padding-bottom: 0; }
+  @media (min-width: 601px) {
+    main .ask .btn { margin-block: 0; }
+    .ask { margin-bottom: calc(var(--cta-space) + 17.5px); }
+  }
+  /* Product cards ("Pick your play grid"): square corners, per Dana */
+  a.card.product-card, .product-card { border-radius: 0; }
+  /* Color list: rendered isometric bricks (Blender, filleted 1x1) */
+  .legend .brick-iso { flex: none; width: 40px; height: auto; display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35)); }
+  @media (min-width: 601px) { .legend .brick-iso { width: 48px; } }
+
+  /* How it works: a compact numbered list (number beside the heading, text
+     under it) instead of tall boxed cards */
+  .steps { gap: 22px 36px; }
+  .steps .card { background: none; border: 0; padding: 0 0 0 46px; min-height: 0; }
+  .steps .card::before { top: 0; left: 0; width: 30px; height: 30px; }
+  .steps .card h3 { margin: 0 0 6px; line-height: 30px; }
+  .steps .card p { margin: 0; }
+  /* Sample buttons on the color list: tap the triangle to hear that brick's instrument */
+  .legend > div { position: relative; }
+  .sample-btn { margin-left: auto; flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(178,255,90,0.14); color: var(--lime); display: grid; place-items: center; cursor: pointer; transition: background 120ms ease, transform 120ms ease; }
+  .sample-btn:hover { background: rgba(178,255,90,0.24); }
+  .sample-btn:active, .sample-btn.hit { transform: scale(0.92); background: var(--lime); color: #10200f; }
+  .sample-btn:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+  .sample-btn svg { margin-left: 3px; }
+  /* How it works: the list sits on the same green panel as the other sections */
+  .steps { background: linear-gradient(160deg, #164a2d, #0d2a1a); border: 1px solid var(--line); padding: clamp(22px, 4vw, 40px); }
+
+  /* Product cards: photo fills the card edge to edge; swipeable row on phones */
+  .product-card .shot.shot-photo { margin: -28px -28px 18px; }
+  /* Extras: photos fill their cards edge to edge, like the product cards */
+  .extras-grid .extra-shot { margin: -28px -28px 18px; }
+  .pack-feature .pack-shot { margin: -28px 0 -28px -28px; align-self: stretch; aspect-ratio: auto; min-height: 320px; }
+  @media (max-width: 700px) { .pack-feature .pack-shot { margin: -28px -28px 0; aspect-ratio: 16 / 11; min-height: 0; } }
+  .swipe-dots { display: none; justify-content: center; gap: 4px; margin-top: 16px; }
+  .swipe-dots button { width: 30px; height: 30px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+  .swipe-dots button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.22); transition: background 160ms, transform 160ms; }
+  .swipe-dots button[aria-current="true"]::before { background: var(--lime); transform: scale(1.2); }
+  @media (max-width: 760px) {
+    .grid.swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+    .grid.swipe::-webkit-scrollbar { display: none; }
+    .grid.swipe > .card { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+    .swipe-dots { display: flex; }
+  }
+
+  /* Product card: taller 4:3 photo (whole product in frame), footer with price + go button */
+  .product-card .shot.shot-photo { aspect-ratio: 4 / 3; }
+  .product-card h3 { margin-top: 0; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 14px; }
+  .product-card .card-foot .price { margin-top: 0; padding-top: 0; }
+  .card-go { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #10200f; background: var(--lime); transition: transform 160ms ease; }
+  /* Round arrow on product cards: no slide; the CTA rings build on hover and play back out on leave */
+  .card-go {
+    transition: none; --fill: var(--lime); --ring-on: var(--panel); --rg: 3px;
+    --r1: color-mix(in srgb, var(--fill) 77%, var(--ring-on));
+    --r2: color-mix(in srgb, var(--fill) 57%, var(--ring-on));
+    --r3: color-mix(in srgb, var(--fill) 42%, var(--ring-on));
+    --r4: color-mix(in srgb, var(--fill) 29%, var(--ring-on));
+    --r5: color-mix(in srgb, var(--fill) 15%, var(--ring-on));
+    --rings: 0 0 0 var(--rg) var(--r1), 0 0 0 calc(var(--rg) * 2) var(--r2), 0 0 0 calc(var(--rg) * 3) var(--r3), 0 0 0 calc(var(--rg) * 4) var(--r4), 0 0 0 calc(var(--rg) * 5) var(--r5);
+    margin-right: calc(var(--rg) * 5);
+  }
+  .product-card:focus-visible .card-go { box-shadow: var(--rings); }
+  @media (hover: hover) and (pointer: fine) {
+    .product-card:hover .card-go { box-shadow: var(--rings); animation: cta-rings 225ms steps(1, end) both; }
+    .product-card.cta-hovered:not(:hover):not(:focus-visible) .card-go { animation: cta-rings-out 225ms steps(1, end) both; }
+  }
+  @media (prefers-reduced-motion: reduce) { .product-card .card-go { animation: none !important; } }
+
+  /* Heading weight trial (Dec 2, 2026): heavy bold headings. Delete this block to go back to regular 400. */
+  h1, h2, h3 { font-weight: 800; }
+  h1 { letter-spacing: -0.04em; }
+  h2 { letter-spacing: -0.03em; }
+  h3 { letter-spacing: -0.015em; }
+
+  /* How it works: big heavy lime numerals, no box, no step titles */
+  .steps { row-gap: 30px; }
+  .steps .card { padding-left: 58px; }
+  .steps .card::before { top: -2px; left: 0; width: 44px; height: auto; background: none; color: var(--lime); font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; display: block; text-align: left; }
+  .steps .card p { font-size: clamp(18px, 2vw, 21px); line-height: 1.4; min-height: 48px; }
+
+  /* Hero film: feather the frame edges into the page so no seam shows if a browser renders the video's dark green a shade off */
+  #heroE { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-tap { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); z-index: 2; border: 0; border-radius: 999px; padding: 12px 22px;
+    background: var(--accent, #b2ff5a); color: #0b2416; font: 700 16px/1 "Helvetica Neue", Arial, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .hero-tap[hidden] { display: none; }
+  .hero-film video[hidden] { display: none; }   /* the rule above sets display:block, which would otherwise keep a hidden film on screen */
+  #heroFilm, #heroE { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%); mask-composite: intersect; }
+
+  /* PDP thumbnails: square corners like the main image */
+  .pdp-thumb { border-radius: 0; }
+
+  /* Instrument names in the color list: smaller */
+  .legend span { font-size: clamp(22px, 6vw, 32px); letter-spacing: -0.025em; }
+  .legend div { min-height: 72px; }
+
+  /* Radio mini player: name + round play/pause; tapping the pill opens Radio */
+  .onair { gap: 16px; padding: 5px 5px 5px 24px; cursor: pointer; }
+  .onair-name { color: var(--lime); text-decoration: none; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .onair .onair-pp { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: var(--lime); color: #10200f; display: grid; place-items: center; }
+  .onair .onair-pp .i-play { display: none; margin-left: 2px; }
+  .onair.is-paused .onair-pp .i-play { display: block; }
+  .onair.is-paused .onair-pp .i-pause { display: none; }
+  .onair:not(.is-paused) .onair-pp { animation: pulse 1.6s infinite; }
+  @media (prefers-reduced-motion: reduce) { .onair .onair-pp { animation: none; } }
+
+  /* Card photo/film: pin both layers to the 4:3 frame (iOS Safari can size a video by its own height inside a grid cell) */
+  .product-card .shot.shot-photo { position: relative; }
+  .product-card .shot.shot-photo > .card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .how-sub { margin: -2px 0 28px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="else-mark-sm" viewBox="136 340 340 116"><path class="es-dot" d="M444.09,418.54h20c2.82,0,5.11,2.29,5.11,5.11v19.99c0,2.82-2.29,5.11-5.11,5.11h-19.99c-2.82,0-5.11-2.29-5.11-5.11v-20c0-2.82,2.29-5.11,5.11-5.11Z"/><path class="es-l" d="M385.94,418.54c-2.13,0-3.86-1.73-3.86-3.86v-34.63c0-2.13,1.73-3.86,3.86-3.86h15.88c2.13,0,3.86,1.73,3.86,3.86s-1.73,3.86-3.86,3.86h-16.31v30.21h16.31c18.78,0,34.07-15.28,34.07-34.06s-15.2-33.98-33.91-34.06h0s-.15,0-.15,0h-16.31c-18.58.25-33.63,15.43-33.63,34.07v34.63c0,18.78,15.28,34.07,34.06,34.07h50.01v-30.21h-50.01Z"/><path class="es-l" d="M313.77,380.88h-12.28c-2.12,0-3.85-1.72-3.86-3.84,0-2.12,1.74-3.84,3.86-3.84h12.11c2.13,0,3.86,1.73,3.86,3.86h30.21c0-18.78-15.28-34.07-34.07-34.07h-12.11c-18.77,0-34.05,15.27-34.06,34.04v.02h0c.02,18.78,15.29,34.05,34.06,34.05h12.28c2.13,0,3.86,1.73,3.86,3.86s-1.73,3.86-3.86,3.86h-47.33c-2.13-.01-3.86-1.75-3.86-3.87v-67.79h-30.21v67.79c0,18.78,15.28,34.06,34.06,34.07h47.33c18.78.01,34.06-15.27,34.06-34.05s-15.28-34.07-34.06-34.07Z"/><path class="es-l" d="M214.98,418.54h-38.11c-2.13,0-3.86-1.73-3.86-3.86v-34.63c0-2.13,1.73-3.86,3.86-3.86h15.88c2.13,0,3.86,1.73,3.86,3.86s-1.73,3.86-3.86,3.86h-16.31v30.21h16.31c18.78,0,34.07-15.28,34.07-34.06s-15.28-34.07-34.07-34.07h-15.88c-18.78,0-34.06,15.28-34.06,34.07v34.63c0,18.78,15.28,34.07,34.06,34.07h50.01v-30.21h-11.9Z"/></symbol><symbol id="else-mark" viewBox="136 340 340 116" overflow="visible"><g><path class="er0" d="M226.88,448.74h-50.01c-18.78,0-34.06-15.28-34.06-34.07v-34.63c0-18.78,15.28-34.07,34.06-34.07h15.88c18.78,0,34.07,15.28,34.07,34.07s-15.28,34.06-34.07,34.06h-16.31v-2h16.31c17.68,0,32.07-14.38,32.07-32.06s-14.38-32.07-32.07-32.07h-15.88c-17.68,0-32.06,14.38-32.06,32.07v34.63c0,17.68,14.38,32.07,32.06,32.07h50.01v2Z"/><path class="er1" d="M176.87,444.71c-8.02,0-15.56-3.12-21.24-8.8s-8.8-13.21-8.8-21.24v-34.63c0-16.56,13.47-30.04,30.04-30.04h15.88c16.56,0,30.04,13.47,30.04,30.04s-13.47,30.04-30.04,30.04h-16.31v-2h16.31c15.46,0,28.04-12.58,28.04-28.04s-12.58-28.04-28.04-28.04h-15.88c-15.46,0-28.04,12.58-28.04,28.04v34.63c0,7.49,2.92,14.53,8.21,19.82,5.29,5.3,12.34,8.21,19.82,8.21h50.01v2h-50.01Z"/><path class="er2" d="M226.88,440.68h-50.01c-14.34,0-26.01-11.67-26.01-26.01v-34.63c0-14.34,11.67-26.01,26.01-26.01h15.88c14.34,0,26.01,11.67,26.01,26.01s-11.67,26.01-26.01,26.01h-16.31v-2h16.31c13.24,0,24.01-10.77,24.01-24.01s-10.77-24.01-24.01-24.01h-15.88c-13.24,0-24.01,10.77-24.01,24.01v34.63c0,13.24,10.77,24.01,24.01,24.01h50.01v2Z"/><path class="er3" d="M226.88,436.65h-50.01c-12.12,0-21.98-9.86-21.98-21.98v-34.63c0-12.12,9.86-21.98,21.98-21.98h15.88c12.12,0,21.98,9.86,21.98,21.98s-9.86,21.98-21.98,21.98h-16.31v-2h16.31c11.01,0,19.98-8.96,19.98-19.98s-8.96-19.98-19.98-19.98h-15.88c-11.01,0-19.98,8.96-19.98,19.98v34.63c0,11.01,8.96,19.98,19.98,19.98h50.01v2Z"/><path class="er4" d="M226.88,432.63h-50.01c-9.9,0-17.95-8.05-17.95-17.95v-34.63c0-9.9,8.05-17.95,17.95-17.95h15.88c9.9,0,17.95,8.05,17.95,17.95s-8.05,17.95-17.95,17.95h-16.31v-2h16.31c8.79,0,15.95-7.15,15.95-15.95s-7.15-15.95-15.95-15.95h-15.88c-8.79,0-15.95,7.15-15.95,15.95v34.63c0,8.79,7.15,15.95,15.95,15.95h50.01v2Z"/><path class="er5" d="M226.88,428.6h-50.01c-7.67,0-13.92-6.24-13.92-13.92v-34.63c0-7.67,6.24-13.92,13.92-13.92h15.88c7.67,0,13.92,6.24,13.92,13.92s-6.24,13.92-13.92,13.92h-16.31v-2h16.31c6.57,0,11.92-5.35,11.92-11.92s-5.35-11.92-11.92-11.92h-15.88c-6.57,0-11.92,5.35-11.92,11.92v34.63c0,6.57,5.35,11.92,11.92,11.92h50.01v2Z"/><path class="er6" d="M226.88,424.57h-50.01c-5.45,0-9.89-4.44-9.89-9.89v-34.63c0-5.45,4.44-9.89,9.89-9.89h15.88c5.45,0,9.89,4.44,9.89,9.89s-4.44,9.89-9.89,9.89h-16.31v-2h16.31c4.35,0,7.89-3.54,7.89-7.89s-3.54-7.89-7.89-7.89h-15.88c-4.35,0-7.89,3.54-7.89,7.89v34.63c0,4.35,3.54,7.89,7.89,7.89h50.01v2Z"/><path class="er7" d="M226.88,420.54h-50.01c-3.23,0-5.86-2.63-5.86-5.86v-34.63c0-3.23,2.63-5.86,5.86-5.86h15.88c3.23,0,5.86,2.63,5.86,5.86s-2.63,5.86-5.86,5.86h-16.31v-2h16.31c2.13,0,3.86-1.73,3.86-3.86s-1.73-3.86-3.86-3.86h-15.88c-2.13,0-3.86,1.73-3.86,3.86v34.63c0,2.13,1.73,3.86,3.86,3.86h50.01v2Z"/></g><g><path class="er0" d="M313.77,449.01h-47.33c-18.78-.02-34.06-15.3-34.06-34.08v-67.79h2v67.79c0,17.68,14.38,32.06,32.06,32.07h47.33c17.68.01,32.06-14.37,32.06-32.05s-14.38-32.07-32.06-32.07h-12.28c-3.22,0-5.84-2.61-5.86-5.83h0v-.03h0c.02-3.22,2.64-5.83,5.86-5.83h12.11c3.23,0,5.86,2.63,5.86,5.86h-2c0-2.13-1.73-3.86-3.86-3.86h-12.11c-2.12,0-3.85,1.72-3.86,3.84,0,2.12,1.74,3.84,3.86,3.84h12.28c18.78,0,34.06,15.28,34.06,34.07s-15.28,34.06-34.06,34.06Z"/><path class="er1" d="M313.77,444.98l-47.33-.02c-16.56,0-30.04-13.47-30.04-30.04v-67.79h2v67.79c0,15.46,12.58,28.04,28.04,28.04l47.33.02c15.46,0,28.04-12.58,28.04-28.04s-12.58-28.04-28.04-28.04h-12.28c-5.44,0-9.87-4.42-9.89-9.86h0v-.03c.02-5.44,4.45-9.86,9.89-9.86h12.11c5.45,0,9.89,4.44,9.89,9.89h-2c0-4.35-3.54-7.89-7.89-7.89h-12.11c-4.34,0-7.88,3.53-7.89,7.87,0,4.34,3.54,7.87,7.89,7.87h12.28c16.56,0,30.04,13.47,30.04,30.04s-13.47,30.04-30.04,30.04Z"/><path class="er2" d="M313.77,440.95l-47.33-.02c-14.34,0-26.01-11.67-26.01-26.01v-67.79h2v67.79c0,13.24,10.77,24.01,24.01,24.01l47.33.02c13.24,0,24.01-10.77,24.01-24.01s-10.77-24.01-24.01-24.01h-12.28c-7.66,0-13.9-6.23-13.92-13.89h0v-.03c.02-7.66,6.25-13.89,13.92-13.89h12.11c7.67,0,13.92,6.24,13.92,13.92h-2c0-6.57-5.35-11.92-11.92-11.92h-12.11c-6.57,0-11.91,5.34-11.92,11.9,0,6.56,5.35,11.9,11.92,11.9h12.28c14.34,0,26.01,11.67,26.01,26.01s-11.67,26.01-26.01,26.01Z"/><path class="er3" d="M313.77,436.92l-47.33-.02c-12.12,0-21.98-9.86-21.98-21.98v-67.79h2v67.79c0,11.01,8.96,19.98,19.98,19.98l47.33.02c11.01,0,19.98-8.96,19.98-19.98s-8.96-19.98-19.98-19.98h-12.28c-9.89,0-17.93-8.04-17.95-17.92h0v-.03c.02-9.88,8.06-17.92,17.95-17.92h12.11c9.9,0,17.95,8.05,17.95,17.95h-2c0-8.79-7.15-15.95-15.95-15.95h-12.11c-8.79,0-15.94,7.15-15.95,15.93,0,8.79,7.16,15.93,15.95,15.93h12.28c12.12,0,21.98,9.86,21.98,21.98s-9.86,21.98-21.98,21.98Z"/><path class="er4" d="M313.77,432.9l-47.33-.02c-9.9,0-17.95-8.05-17.95-17.95v-67.79h2v67.79c0,8.79,7.15,15.95,15.95,15.95l47.33.02c8.79,0,15.95-7.15,15.95-15.95s-7.15-15.95-15.95-15.95h-12.28c-12.11,0-21.96-9.84-21.98-21.95h0v-.03c.02-12.1,9.87-21.95,21.98-21.95h12.11c12.12,0,21.98,9.86,21.98,21.98h-2c0-11.01-8.96-19.98-19.98-19.98h-12.11c-11.01,0-19.97,8.95-19.98,19.96,0,11.01,8.97,19.96,19.98,19.96h12.28c9.9,0,17.95,8.05,17.95,17.95s-8.05,17.95-17.95,17.95Z"/><path class="er5" d="M313.77,428.87l-47.33-.02c-7.67,0-13.92-6.24-13.92-13.92v-67.79h2v67.79c0,6.57,5.35,11.92,11.92,11.92l47.33.02c6.57,0,11.92-5.35,11.92-11.92s-5.35-11.92-11.92-11.92h-12.28c-14.33,0-25.99-11.65-26.01-25.98h0v-.02h0c.02-14.34,11.68-25.99,26.01-25.99h12.11c14.34,0,26.01,11.67,26.01,26.01h-2c0-13.24-10.77-24.01-24.01-24.01h-12.11c-13.23,0-24,10.76-24.01,23.99,0,13.23,10.77,23.99,24.01,23.99h12.28c7.67,0,13.92,6.24,13.92,13.92s-6.24,13.92-13.92,13.92Z"/><path class="er6" d="M313.77,424.84l-47.33-.02c-5.45,0-9.89-4.44-9.89-9.89v-67.79h2v67.79c0,4.35,3.54,7.89,7.89,7.89l47.33.02c4.35,0,7.89-3.54,7.89-7.89s-3.54-7.89-7.89-7.89h-12.28c-16.55,0-30.02-13.46-30.04-30.01h0v-.02h0c.02-16.56,13.48-30.02,30.04-30.02h12.11c16.56,0,30.04,13.47,30.04,30.04h-2c0-15.46-12.58-28.04-28.04-28.04h-12.11c-15.45,0-28.03,12.57-28.04,28.02,0,15.45,12.58,28.02,28.04,28.02h12.28c5.45,0,9.89,4.44,9.89,9.89s-4.44,9.89-9.89,9.89Z"/><path class="er7" d="M313.77,420.81h-47.33c-3.23-.01-5.86-2.64-5.86-5.87v-67.79h2v67.79c0,2.13,1.73,3.86,3.86,3.86h47.33c2.13.01,3.86-1.72,3.86-3.84s-1.73-3.86-3.86-3.86h-12.28c-18.77,0-34.05-15.27-34.06-34.04h0v-.03c.02-18.77,15.29-34.04,34.06-34.04h12.11c18.78,0,34.07,15.28,34.07,34.07h-2c0-17.68-14.38-32.07-32.07-32.07h-12.11c-17.67,0-32.06,14.38-32.06,32.05,0,17.67,14.39,32.05,32.06,32.05h12.28c3.23,0,5.86,2.63,5.86,5.86s-2.63,5.86-5.86,5.86Z"/></g><g><path class="er0" d="M435.95,448.74h-50.01c-18.78,0-34.06-15.28-34.06-34.07v-34.63c0-18.78,15.28-34.07,34.06-34.07h15.88c18.78,0,34.07,15.28,34.07,34.07s-15.28,34.06-34.07,34.06h-16.31v-2h16.31c17.68,0,32.07-14.38,32.07-32.06s-14.38-32.07-32.07-32.07h-15.88c-17.68,0-32.06,14.38-32.06,32.07v34.63c0,17.68,14.38,32.07,32.06,32.07h50.01v2Z"/><path class="er1" d="M385.94,444.71c-8.02,0-15.56-3.12-21.24-8.8s-8.8-13.21-8.8-21.24v-34.63c0-16.56,13.47-30.04,30.04-30.04h15.88c16.56,0,30.04,13.47,30.04,30.04s-13.47,30.04-30.04,30.04h-16.31v-2h16.31c15.46,0,28.04-12.58,28.04-28.04s-12.58-28.04-28.04-28.04h-15.88c-15.46,0-28.04,12.58-28.04,28.04v34.63c0,7.49,2.92,14.53,8.21,19.82,5.29,5.3,12.34,8.21,19.82,8.21h50.01v2h-50.01Z"/><path class="er2" d="M435.95,440.68h-50.01c-14.34,0-26.01-11.67-26.01-26.01v-34.63c0-14.34,11.67-26.01,26.01-26.01h15.88c14.34,0,26.01,11.67,26.01,26.01s-11.67,26.01-26.01,26.01h-16.31v-2h16.31c13.24,0,24.01-10.77,24.01-24.01s-10.77-24.01-24.01-24.01h-15.88c-13.24,0-24.01,10.77-24.01,24.01v34.63c0,13.24,10.77,24.01,24.01,24.01h50.01v2Z"/><path class="er3" d="M435.95,436.65h-50.01c-12.12,0-21.98-9.86-21.98-21.98v-34.63c0-12.12,9.86-21.98,21.98-21.98h15.88c12.12,0,21.98,9.86,21.98,21.98s-9.86,21.98-21.98,21.98h-16.31v-2h16.31c11.01,0,19.98-8.96,19.98-19.98s-8.96-19.98-19.98-19.98h-15.88c-11.01,0-19.98,8.96-19.98,19.98v34.63c0,11.01,8.96,19.98,19.98,19.98h50.01v2Z"/><path class="er4" d="M435.95,432.63h-50.01c-9.9,0-17.95-8.05-17.95-17.95v-34.63c0-9.9,8.05-17.95,17.95-17.95h15.88c9.9,0,17.95,8.05,17.95,17.95s-8.05,17.95-17.95,17.95h-16.31v-2h16.31c8.79,0,15.95-7.15,15.95-15.95s-7.15-15.95-15.95-15.95h-15.88c-8.79,0-15.95,7.15-15.95,15.95v34.63c0,8.79,7.15,15.95,15.95,15.95h50.01v2Z"/><path class="er5" d="M435.95,428.6h-50.01c-7.67,0-13.92-6.24-13.92-13.92v-34.63c0-7.67,6.24-13.92,13.92-13.92h15.88c7.67,0,13.92,6.24,13.92,13.92s-6.24,13.92-13.92,13.92h-16.31v-2h16.31c6.57,0,11.92-5.35,11.92-11.92s-5.35-11.92-11.92-11.92h-15.88c-6.57,0-11.92,5.35-11.92,11.92v34.63c0,6.57,5.35,11.92,11.92,11.92h50.01v2Z"/><path class="er6" d="M435.95,424.57h-50.01c-5.45,0-9.89-4.44-9.89-9.89v-34.63c0-5.45,4.44-9.89,9.89-9.89h15.88c5.45,0,9.89,4.44,9.89,9.89s-4.44,9.89-9.89,9.89h-16.31v-2h16.31c4.35,0,7.89-3.54,7.89-7.89s-3.54-7.89-7.89-7.89h-15.88c-4.35,0-7.89,3.54-7.89,7.89v34.63c0,4.35,3.54,7.89,7.89,7.89h50.01v2Z"/><path class="er7" d="M435.95,420.54h-50.01c-3.23,0-5.86-2.63-5.86-5.86v-34.63c0-3.23,2.63-5.86,5.86-5.86h15.88c3.23,0,5.86,2.63,5.86,5.86s-2.63,5.86-5.86,5.86h-16.31v-2h16.31c2.13,0,3.86-1.73,3.86-3.86s-1.73-3.86-3.86-3.86h-15.88c-2.13,0-3.86,1.73-3.86,3.86v34.63c0,2.13,1.73,3.86,3.86,3.86h50.01v2Z"/></g><path class="else-dot" d="M444.09,418.54h20c2.82,0,5.11,2.29,5.11,5.11v19.99c0,2.82-2.29,5.11-5.11,5.11h-19.99c-2.82,0-5.11-2.29-5.11-5.11v-20c0-2.82,2.29-5.11,5.11-5.11Z"/></symbol></svg>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="#/" aria-label="ELSE home"><svg class="else-mark else-mark--sm" role="img" aria-label="ELSE"><use href="#else-mark-sm"/></svg></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#/products" data-r="products">Products</a>
+      <a href="#/playground" data-r="playground">Product Playground</a>
+      <a href="#/radio" data-r="radio">Inspiration Radio</a>
+      <a href="#/education" data-r="education">Education</a>
+      <a href="#/support" data-r="support">Support</a>
+      <a href="#/about" data-r="about">About</a>
+    </nav>
+    <div class="head-end">
+      <div class="onair" id="onAir" role="group" aria-label="ELSE Radio mini player"><a class="onair-name" href="#/radio">ELSE Radio</a><button id="radioPP" class="onair-pp" type="button" aria-label="Pause ELSE Radio"><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+      <a class="btn primary" href="#/waitlist">Join the waitlist</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 8h18M4 13h18M4 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HOME ================= -->
+<div class="page" data-page="home">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Place a brick.<br><span class="hl">Build a beat.</span></h1>
+        <p class="lede">Grid turns your bricks into music. Each row is a note, each column is a moment in time, and each color is an instrument. No screens needed.</p>
+      </div>
+      <div class="hero-visual">
+      <div class="hero-film">
+        <video id="heroFilm" muted playsinline preload="auto" poster="img/hero-drop-start.webp" width="1600" height="1000" aria-label="The camera tilts down to Grid, then building bricks drop one by one, left to right, into a pattern that plays a reggaeton beat">
+          <source src="img/hero-drop.mp4" type="video/mp4">
+          <source src="img/hero-drop.webm" type="video/webm">
+        </video>
+        <video id="heroE" muted playsinline preload="auto" poster="img/hero-e-start.webp" width="1600" height="1000" aria-label="Grid seen from above powers on: its lights draw a lowercase e, then fade">
+          <source src="img/hero-e.mp4" type="video/mp4">
+          <source src="img/hero-e.webm" type="video/webm">
+        </video>
+      </div>
+      <div class="hero-cta"><a class="btn primary" href="#/playground">Try it now</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>How it works.</h2>
+      <div class="grid g3 steps" style="margin-top:30px">
+        <div class="card"><p>Place bricks in the grid for instant audio.</p></div>
+        <div class="card"><p>Adjust the knobs to tune your melody.</p></div>
+        <div class="card"><p>Save your creation by removing the card.</p></div>
+      </div>
+      <div class="row" style="margin-top:28px"><a class="btn ghost" href="#/how-it-works">Learn more</a></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap feature-split">
+      <div>
+        <h2>Compose in color.</h2>
+        <p class="lede">Picking up a new instrument has never been easier. Choose a new color to change your tune.</p>
+      </div>
+      <div class="legend">
+        <div style="--c:var(--yellow)"><img class="brick-iso" src="img/bricks/brick-yellow.webp" alt="Yellow brick" width="40" height="51" loading="lazy"><span>Bass</span><button type="button" class="sample-btn" data-sample="bass" aria-label="Play a bass sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+        <div style="--c:var(--green)"><img class="brick-iso" src="img/bricks/brick-green.webp" alt="Green brick" width="40" height="51" loading="lazy"><span>Guitar</span><button type="button" class="sample-btn" data-sample="guitar" aria-label="Play a guitar sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+        <div style="--c:var(--blue)"><img class="brick-iso" src="img/bricks/brick-blue.webp" alt="Blue brick" width="40" height="51" loading="lazy"><span>Keys</span><button type="button" class="sample-btn" data-sample="keys" aria-label="Play a keys sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+        <div style="--c:var(--red)"><img class="brick-iso" src="img/bricks/brick-red.webp" alt="Red brick" width="40" height="51" loading="lazy"><span>Synth</span><button type="button" class="sample-btn" data-sample="synth" aria-label="Play a synth sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+        <div style="--c:var(--white)"><img class="brick-iso" src="img/bricks/brick-white.webp" alt="White brick" width="40" height="51" loading="lazy"><span>Drums</span><button type="button" class="sample-btn" data-sample="drums" aria-label="Play a drums sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap radio-promo">
+      <h2>All day inspiration.</h2>
+      <p class="lede">ELSE Radio plays music built on Grid. Pick a genre and press Hold to play along.</p>
+      <div class="feature-visual">
+        <video id="radioEq" muted loop playsinline preload="metadata" poster="img/radio-eq-grid.webp" width="1600" height="1000" aria-label="Grid seen from above, its lights bouncing like a graphic equalizer to ELSE Radio">
+          <source src="img/radio-eq-grid.mp4" type="video/mp4"><source src="img/radio-eq-grid.webm" type="video/webm"></video>
+      </div>
+      <a class="btn primary" href="#/radio">Tune in</a>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Pick your play grid.</h2>
+      <div class="grid g3 swipe" id="homeProducts" style="margin-top:30px"></div><div class="swipe-dots" data-for="homeProducts"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="cta">
+        <div><h2>Be first to play.</h2><p>Join the waitlist for launch news and early pricing.</p></div>
+        <form class="js-wait" novalidate>
+          <input type="email" required placeholder="you@example.com" aria-label="Email address">
+          <button class="btn" type="submit">Join</button>
+          <div class="ok" role="status">You're on the list. We'll be in touch.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PRODUCTS ================= -->
+<div class="page" data-page="products">
+  <section class="pg-section"><div class="wrap">
+    <div class="grid g3 swipe" id="productList"></div><div class="swipe-dots" data-for="productList"></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <div class="eyebrow">Accessories</div>
+    <h2>Extras</h2>
+    <div class="card pack-feature" style="margin-top:24px">
+      <div class="pack-shot"><img src="img/card-pack.webp" alt="Six clear blank Cards seen from above, fanned out in a diagonal cascade, each a plastic panel with a grid of holes for bricks" width="1400" height="962" loading="lazy"></div>
+      <div><h3>Card 6-Pack</h3><p>Six blank 12 × 16 Cards for the Grid or Grid Ultra you already own, an even three pairs for Grid Ultra. More Cards, more room to sketch.</p><div class="price">$9.99</div></div>
+    </div>
+    <div class="grid extras-grid" style="margin-top:20px">
+      <div class="card"><div class="extra-shot"><img src="img/cable-kit.webp" alt="Yellow USB-C charging cable coiled around a yellow wall adapter, beside a coiled yellow 3.5mm audio cable" width="1200" height="900" loading="lazy"></div><h3>Cable Kit</h3><p>A USB-C charging cable, a wall adapter and a 3.5mm audio cable for plugging into a speaker or stereo.</p><div class="price">$24.99</div></div>
+      <div class="card"><div class="extra-shot"><img src="img/starter-brick-pack.webp" alt="192 building bricks seen from above in a 16 by 12 grid, white, yellow, green, blue and red in random order" width="1200" height="900" loading="lazy"></div><h3>Starter Brick Pack</h3><p>192 varied color Lego compatible bricks, enough to fill a full 12 × 16 Card.</p><div class="price">$19.99</div></div>
+      <div class="card"><div class="extra-shot"><img src="img/tracks-headphones.webp" alt="Tracks Headphones, white over-ear headphones with a split metal headband" width="1200" height="900" loading="lazy"></div><h3>Tracks Headphones</h3><p>Follow your curiosity without disturbing others.</p><div class="price">$60.00</div></div>
+      <div class="card"><div class="extra-shot"><img src="img/merch.webp" alt="Black T-shirt seen from the back, with the green else. line wordmark and orange square across the shoulders" width="1200" height="900" loading="lazy"></div><h3>Merch</h3><p>Black tee with the else. line mark across the back.</p><div class="price">$24.99</div></div>
+      <div class="card"><span class="chip">Coming soon</span><h3 style="margin-top:12px">Pattern Cards</h3><p>Cards with colored marks that show which brick goes in which hole, so you can build a genre beat or a song, then make it your own.</p></div>
+      <div class="card"><span class="chip">Coming soon</span><h3 style="margin-top:12px">Carry Case</h3><p>Holds your Grid with a pattern still on it, so the beat survives the trip.</p></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= PRODUCT DETAIL ================= -->
+<div class="page" data-page="product">
+  <section class="page-hero"><div class="wrap" id="productDetail"></div></section>
+</div>
+
+<!-- ================= PLAYGROUND ================= -->
+<div class="page" data-page="playground">
+  <section class="pg-section"><div class="wrap"><div class="pg-panel">
+    <div class="pg-head">
+    <div class="eyebrow">Product Playground</div>
+    <h1>Give it a go.</h1>
+    <p class="lede">Drag bricks onto the grid and twist the dials to hear how Grid responds. Zoom in for precise placement.</p>
+    </div>
+    <div class="embed-shell" id="pgShell">
+    </div>
+  </div></div></section>
+</div>
+
+<!-- ================= RADIO ================= -->
+<div class="page" data-page="radio">
+  <section class="page-hero" style="padding-bottom:24px"><div class="wrap">
+    <h1>Inspiration on demand.</h1>
+    <p class="lede">Pick a genre and enjoy. Press Hold to freeze the pattern while you build it yourself.</p>
+  </div></section>
+  <section><div class="wrap">
+    <div class="embed-bar"><button type="button" class="fs-toggle" data-fs="rd" style="margin-left:auto"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Full screen</button></div>
+    <div class="embed-shell" id="rdShell">
+      <button type="button" class="fs-exit" data-fs-exit aria-label="Exit full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= EDUCATION ================= -->
+<div class="page" data-page="education">
+  <section class="page-hero"><div class="wrap">
+    <div class="eyebrow">Education</div>
+    <h1>Rhythm, pitch and pattern you can see.</h1>
+    <p class="lede">Grid makes music theory physical. Students see a beat as a row of bricks and a melody as a shape, then hear it instantly.</p>
+  </div></section>
+  <section><div class="wrap">
+    <div class="grid g3">
+      <div class="card"><h3>Classroom packs</h3><p>Sets of Grids with shared brick bins, designed for groups of four to six students.</p></div>
+      <div class="card"><h3>Lesson plans</h3><p>Ready-to-teach units on beat, tempo, scales and song structure, built around the genre templates.</p></div>
+      <div class="card"><h3>Pattern library</h3><p>Printable grids for public-domain songs and genre grooves that students can copy and remix.</p></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>Bring Grid to your school</h3><p>Tell us about your classroom and we will reach out as pilot programs open.</p><a class="btn primary" href="#/contact">Contact the team</a></div>
+  </div></section>
+</div>
+
+<script type="application/json" id="kbData">{"entries": [{"id": "KB-001", "cat": "Product overview", "q": "What is Grid?", "a": "Grid is a music player you play with building bricks. Snap bricks onto its grid and it plays them as a looping pattern: each row is a note, each column is a moment in time, and the color of a brick picks the instrument.", "applies": "All products", "status": "Confirmed", "kw": "what is grid, how it works, music player, bricks"}, {"id": "KB-002", "cat": "Product overview", "q": "What's the difference between Grid Pico, Grid and Grid Ultra?", "a": "All three read bricks the same way, so a pattern built on one works on the others. Grid Pico is an 8 × 8 grid for first beats and quick ideas. Grid is 12 × 16: one bar of 16 steps, like a drum machine. Grid Ultra is 12 × 32, with room for longer phrases, verses and melodies.", "applies": "All products", "status": "Confirmed", "kw": "compare, sizes, which one should I buy, pico, ultra"}, {"id": "KB-003", "cat": "Ordering & shipping", "q": "How much does each Grid cost?", "a": "Each Grid comes three ways. Grid Pico: Base unit $39.99, Starter Kit $49.99, All-in Kit $64.99. Grid: Base unit $99.99, Starter Kit $119.99, All-in Kit $134.99. Grid Ultra: Base unit $129.99, Starter Kit $149.99, All-in Kit $164.99. The All-in Kit saves $9.99 compared with buying the Starter Kit and Cable Kit separately. Join the waitlist to hear about early pricing first.", "applies": "All products", "status": "Confirmed", "kw": "price, cost, how much"}, {"id": "KB-004", "cat": "Product overview", "q": "Who is Grid for?", "a": "Anyone curious about making music, especially people who have never played an instrument. Grid is an easy first step into music, and what you learn on it (rhythm, notes, how a song is built) carries over to real instruments.", "applies": "All products", "status": "Draft", "kw": "beginners, kids, adults, who is it for"}, {"id": "KB-005", "cat": "Product overview", "q": "Do I need to know how to read music?", "a": "No. You build music by placing bricks and listening. The grid shows you how notes and rhythm work as you go.", "applies": "All products", "status": "Draft", "kw": "music theory, read music, beginner"}, {"id": "KB-006", "cat": "Bricks & colors", "q": "Which bricks work with Grid?", "a": "Grid works with standard 2×2 building bricks, which press into the holes of a Card. It reads bricks of every color and plays each one as the closest of its five instrument colors (white, red, yellow, green and blue). An orange brick, for example, plays like yellow, and a pink one like red. Clear (transparent) bricks don't work: Grid can't read them.", "applies": "All products", "status": "Confirmed", "kw": "bricks, compatible, 2x2, colors, which bricks, lego, orange, pink, other colors, any color, clear, transparent, see-through"}, {"id": "KB-007", "cat": "Bricks & colors", "q": "Are bricks included in the box?", "a": "It depends on how you buy. The Starter Kit and All-in Kit include a set of building bricks. The Base unit doesn't, for people who already have plenty at home.", "applies": "All products", "status": "Draft", "kw": "in the box, bricks included, starter pack"}, {"id": "KB-008", "cat": "Bricks & colors", "q": "What does each brick color play?", "a": "White plays drums. Yellow plays bass, one octave lower. Green plays guitar. Blue plays marimba. Red plays a synth lead.", "applies": "All products", "status": "Confirmed", "kw": "colors, instruments, white, yellow, green, blue, red, drums, bass"}, {"id": "KB-009", "cat": "Notes & grid layout", "q": "How does the grid turn bricks into notes?", "a": "Each row is a note. From the bottom up the rows play C, C♯, D, D♯, E, F, F♯, G, G♯, A, A♯ and B. Each column is a step in time, and a light called the playhead moves from left to right, playing every brick it passes.", "applies": "All products", "status": "Confirmed", "kw": "rows, columns, notes, pitch, playhead, how it works"}, {"id": "KB-010", "cat": "Notes & grid layout", "q": "Which drum does a white brick play on each row?", "a": "From the bottom row up: kick, low tom, mid tom, high tom, snare, rim shot, clap, shaker, closed hi-hat, open hi-hat, tambourine and crash. Grid Pico has 8 rows, so it plays kick through shaker.", "applies": "All products", "status": "Confirmed", "kw": "drums, kick, snare, hi-hat, white brick, drum rows"}, {"id": "KB-011", "cat": "Notes & grid layout", "q": "How long is a loop?", "a": "On Grid, the 16 columns make one bar of 16 steps. Grid Ultra has 32 columns, which can hold 2 bars of fast notes or up to 8 bars of slower ones. Grid Pico has 8 steps.", "applies": "All products", "status": "Draft", "kw": "loop length, bars, steps, how long"}, {"id": "KB-013", "cat": "Controls", "q": "What controls does Grid have?", "a": "Grid and Grid Ultra have four dials (Volume, Effect, Octave and Speed), a Play/Pause button and a power button on the side.", "applies": "Grid + Grid Ultra", "status": "Draft", "kw": "controls, knobs, dials, buttons"}, {"id": "KB-014", "cat": "Controls", "q": "What controls does Grid Pico have?", "a": "Grid Pico has two dials, Volume and Speed, plus the Play/Pause button and a power button on the side. It has no Effect or Octave dial.", "applies": "Grid Pico", "status": "Confirmed", "kw": "pico controls, knobs"}, {"id": "KB-015", "cat": "Controls", "q": "How does the Volume dial work?", "a": "Turn it left to lower the volume and right to raise it, from mute to full. While you turn it, the grid shows a number from 0 to 10.", "applies": "All products", "status": "Confirmed", "kw": "volume, loud, quiet, mute"}, {"id": "KB-016", "cat": "Controls", "q": "How does the Speed dial work?", "a": "Speed sets how fast the playhead moves, and which way. Straight up is stopped. Turn right to play forward, faster the further you turn, and left to play backward. At full speed the playhead crosses Grid in about 1.5 seconds.", "applies": "All products", "status": "Confirmed", "kw": "speed, tempo, bpm, reverse, backwards"}, {"id": "KB-017", "cat": "Controls", "q": "What does the Octave dial do?", "a": "It has three positions: one octave down, normal and one octave up. It shifts every pitched color up or down. Drums don't change.", "applies": "Grid + Grid Ultra", "status": "Confirmed", "kw": "octave, pitch, higher, lower"}, {"id": "KB-018", "cat": "Controls", "q": "What does the Effect dial do?", "a": "It has five positions: Disco, Standard, Sustain, Echo and Pentatonic. Standard plays notes as they are. Sustain lets notes ring out longer and leaves a glowing trail behind the playhead. More detail on the other effects is coming.", "applies": "Grid + Grid Ultra", "status": "Draft", "kw": "effect, sustain, echo, disco, pentatonic"}, {"id": "KB-019", "cat": "Controls", "q": "What does the Play/Pause button do?", "a": "Press it to start or stop the music. Double-press it to keep the current bricks playing from memory (shown as lit squares), so you can lift the bricks and add new ones on top. Press and hold it to clear everything stored in memory; a white line sweeps down the grid. When Grids are joined, a double-press on the bottom Grid switches between layered and serial playback instead (see joining Grids).", "applies": "All products", "status": "Confirmed", "kw": "play, pause, stop, overdub, clear, memory, double press, hold"}, {"id": "KB-021", "cat": "Sound & instruments", "q": "Does Grid have a speaker?", "a": "Yes. Grid plays through its own built-in speaker, so it needs nothing else to make sound.", "applies": "All products", "status": "Draft", "kw": "speaker, sound, standalone"}, {"id": "KB-022", "cat": "Sound & instruments", "q": "Can I use headphones or plug into a speaker?", "a": "Grid has a 3.5mm audio jack, so you can connect it to a speaker or stereo. The All-in Kit includes the 3.5mm audio cable.", "applies": "All products", "status": "Draft", "kw": "headphones, audio out, aux, line out"}, {"id": "KB-023", "cat": "Power & battery", "q": "How is Grid powered?", "a": "Grid has a rechargeable battery and charges over USB-C. The All-in Kit includes a USB-C cable and wall adapter. With the Base unit or Starter Kit, use a USB-C cable and USB wall adapter you already have.", "applies": "All products", "status": "Draft", "kw": "battery, charging, usb-c, power"}, {"id": "KB-025", "cat": "Power & battery", "q": "How do I turn Grid on?", "a": "Press the power button on the side. A short light animation plays, then the music starts on its own.", "applies": "All products", "status": "Draft", "kw": "turn on, power button, start up"}, {"id": "KB-026", "cat": "Connectivity & MIDI", "q": "Can I connect Grid to my music software?", "a": "Grid is being designed to send MIDI over USB, so your patterns can play the instruments in music software such as GarageBand or Ableton Live. Details will be shared closer to launch.", "applies": "All products", "status": "Draft", "kw": "midi, daw, ableton, garageband, usb, computer"}, {"id": "KB-027", "cat": "Connectivity & MIDI", "q": "Can I connect Grids together?", "a": "Yes, up to four. Bring Grids close together along their long sides and built-in magnets snap them into place. They group automatically and the Grid at the bottom of the stack is in charge: its dials and Play/Pause button control the whole group, and a press of its Play/Pause starts or stops every Grid at once. By default the stacked Grids play at the same time, layered on top of each other, with their playheads moving together. Double-press Play/Pause on the bottom Grid to switch to serial playback: the playhead blinks twice to show the change, then only one playhead lights at a time. It starts in the first column of the top Grid and travels across each Grid in turn, down to the bottom one. Double-press again to go back to layered playback. If you pull the Grids apart, each keeps playing on its own, using the speed and settings on its own dials. The joined settings aren't kept.", "applies": "All products", "status": "Confirmed", "kw": "join, connect, combine, two grids, four grids, stack, magnets, snap, group, sync, pairing, bigger song, how many grids, layered, serial, play in order, longer song"}, {"id": "KB-028", "cat": "App & software", "q": "Do I need an app or a phone?", "a": "No. Grid works on its own. A companion app for saving and sharing patterns is planned.", "applies": "All products", "status": "Draft", "kw": "app, phone, bluetooth, standalone"}, {"id": "KB-030", "cat": "ELSE Radio", "q": "What is ELSE Radio?", "a": "ELSE Radio is a free, 24-hour station on our website that only plays music built from Grid bricks. Everyone hears the same pattern at the same moment. Press Hold to freeze a pattern and see how many bricks of each color you need to build it on your own Grid.", "applies": "All products", "status": "Confirmed", "kw": "else radio, station, inspiration, ideas, elseradio.com"}, {"id": "KB-031", "cat": "ELSE Radio", "q": "Can I go back to something I heard earlier?", "a": "Yes. Drag the timeline back to anything that has played so far today. You can't skip ahead into the future. Release Hold to rejoin the live station.", "applies": "All products", "status": "Confirmed", "kw": "rewind, timeline, earlier, replay"}, {"id": "KB-032", "cat": "ELSE Radio", "q": "What genres does ELSE Radio play?", "a": "Lo-fi, Boom Bap, Reggaeton, Synth-pop, House, Rock, UK Garage, Drum & Bass and Trap, plus Various, which changes with the time of day.", "applies": "All products", "status": "Confirmed", "kw": "genres, styles, music types"}, {"id": "KB-033", "cat": "Product Playground", "q": "Can I try Grid before I buy one?", "a": "Yes. The Product Playground on our website lets you drag bricks onto a virtual Grid and hear what they play.", "applies": "All products", "status": "Draft", "kw": "try, demo, playground, online, virtual"}, {"id": "KB-034", "cat": "Education", "q": "What can Grid teach?", "a": "Rhythm, beats and bars, pitch and how notes rise and fall, and how a song is built from repeating parts. Song and genre templates show how real music is put together.", "applies": "All products", "status": "Draft", "kw": "learn, teach, education, school, lessons"}, {"id": "KB-035", "cat": "Education", "q": "Are there songs or patterns I can copy?", "a": "Yes. Pattern Cards are marked to show which brick goes in which hole, so you can build a genre beat such as House, Boom Bap, Reggaeton or Rock, or a song such as Twinkle Twinkle Little Star, Ode to Joy or Frère Jacques.", "applies": "All products", "status": "Draft", "kw": "templates, songs, patterns, how to build"}, {"id": "KB-037", "cat": "Safety & care", "q": "Is Grid safe for kids?", "a": "Grid is designed for ages 8 and up. It will pass child safety testing before it ships, and we'll list the certifications here once they're final. Bricks are small parts and are not suitable for children under 3.", "applies": "All products", "status": "Draft", "kw": "kids, children, age, safety, choking"}, {"id": "KB-039", "cat": "Ordering & shipping", "q": "When will Grid ship?", "a": "Grid is in development. Join the waitlist to hear about launch timing and early pricing first.", "applies": "All products", "status": "Confirmed", "kw": "ship, release date, launch, preorder, when, buy, order, get one, available"}, {"id": "KB-042", "cat": "Ordering & shipping", "q": "What accessories are available?", "a": "A Card 6-Pack (six blank Cards, $9.99), a Cable Kit ($24.99), a Starter Brick Pack (192 bricks in all five instrument colors, enough to fill a 12 × 16 Card, $19.99) and Tracks Headphones ($60) are listed in our store. Pattern Cards and a Carry Case are coming soon. A Battery Replacement Kit will follow later.", "applies": "All products", "status": "Draft", "kw": "accessories, case, cards, bricks"}, {"id": "KB-044", "cat": "Technology", "q": "Do the bricks need chips, batteries or anything special?", "a": "No. Any standard building brick works, in any color. There are no chips, tags or batteries in the bricks.", "applies": "All products", "status": "Confirmed", "kw": "special bricks, nfc, chips, batteries"}, {"id": "KB-045", "cat": "Technology", "q": "What do the lights on the grid show?", "a": "The grid lights show the playhead moving across, notes you've stored in memory (in each brick's color), the volume number while you turn the dial, and a sweep when you clear the memory. On joined Grids, the playhead blinks twice when you switch between layered and serial playback.", "applies": "All products", "status": "Draft", "kw": "lights, led, display, playhead"}, {"id": "KB-046", "cat": "Company & brand", "q": "Who makes Grid?", "a": "Grid is made by ELSE, a company started by a designer and an engineer to open up music-making to more people.", "applies": "All products", "status": "Draft", "kw": "company, else, who makes, founders"}, {"id": "KB-049", "cat": "Cards", "q": "What is a Card?", "a": "A Card is a simple plastic panel with a grid of holes that building bricks press into. You build your music on a Card, and the Card snaps into your Grid. Cards come blank, for composing your own music, or as Pattern Cards with colored marks that show where to place bricks. Grid uses one 12 × 16 Card, Grid Ultra uses two of the same Cards side by side, and Grid Pico has its own 8 × 8 Cards.", "applies": "All products", "status": "Draft", "kw": "card, panel, baseplate, plate, holes"}, {"id": "KB-050", "cat": "Cards", "q": "How do I keep a song I've built and start a new one?", "a": "Lift out the Card with your bricks still on it and set it aside, then snap in a blank Card and start composing something new. Your song stays exactly as you built it, ready to snap back in and play again.", "applies": "All products", "status": "Draft", "kw": "save song, keep, swap card, start over, new song, store"}, {"id": "KB-051", "cat": "Cards", "q": "Which Card fits which Grid?", "a": "Grid takes one 12 × 16 Card. Grid Ultra is twice as wide and takes two of the same 12 × 16 Cards side by side, so Cards move freely between Grid and Grid Ultra. Grid Pico has its own smaller 8 × 8 Cards, which fit only Grid Pico.", "applies": "All products", "status": "Confirmed", "kw": "card size, fit, compatible, which card"}, {"id": "KB-053", "cat": "Cards", "q": "Can I buy extra Cards?", "a": "The Base unit comes with one Card, or two for Grid Ultra. The Starter Kit and All-in Kit come with three: one blank Card and two Pattern Cards with songs. For more room to compose, a Card 6-Pack of six blank 12 × 16 Cards for Grid and Grid Ultra is coming to our store for $9.99. Six Cards make three full sets for Grid Ultra, which uses two at a time. There's no Card pack for Grid Pico.", "applies": "All products", "status": "Draft", "kw": "extra cards, spare cards, card pack, 6-pack, six pack, buy cards, more cards"}, {"id": "KB-054", "cat": "Cards", "q": "What is a Pattern Card?", "a": "A Pattern Card has colored marks around some of its holes that show which brick goes where. Match each brick to the color marked on its hole and you'll hear a finished pattern, such as a House beat or a melody. The card doesn't set the tempo or octave: use the dials on your Grid to play it however sounds right to you. Once you know the pattern, change it and make it your own.", "applies": "All products", "status": "Draft", "kw": "pattern card, template card, house card, guide, colored holes, learn a beat"}, {"id": "KB-056", "cat": "Power & battery", "q": "Can I replace the battery myself?", "a": "Yes. The battery is designed to be replaced at home with a Phillips screwdriver. Remove the back panel, unplug the battery's connector, and plug in the new one. No soldering or special tools needed.", "applies": "All products", "status": "Confirmed", "kw": "replace battery, battery replacement, repair, screwdriver, back panel, right to repair"}, {"id": "KB-057", "cat": "Power & battery", "q": "Where can I get a replacement battery?", "a": "A Battery Replacement Kit will be available in our online store in the future. The same kit fits Grid Pico, Grid and Grid Ultra.", "applies": "All products", "status": "Draft", "kw": "replacement battery, battery kit, buy battery, spare battery"}, {"id": "KB-058", "cat": "Ordering & shipping", "q": "What are the different ways to buy a Grid?", "a": "Grid Pico, Grid and Grid Ultra each come three ways. The Base unit is the Grid and its Card (two Cards for Grid Ultra), nothing else. The Starter Kit adds three Cards and a set of building bricks. The All-in Kit has everything in the Starter Kit plus a USB-C charging cable, a wall adapter and a 3.5mm audio cable.", "applies": "All products", "status": "Confirmed", "kw": "bundles, kits, options, base unit, starter kit, all-in kit, what to buy"}, {"id": "KB-059", "cat": "Ordering & shipping", "q": "What's in the Base unit?", "a": "The Grid and one Card (two Cards for Grid Ultra, which holds two side by side). It doesn't include bricks, a charging cable or a wall adapter, so it's the lowest-cost way in if you already have plenty of building bricks at home, or if you're adding a second Grid and already have the cables and charger.", "applies": "All products", "status": "Draft", "kw": "base unit, cheapest, no bricks, second grid, what's in the box"}, {"id": "KB-060", "cat": "Ordering & shipping", "q": "What's in the Starter Kit?", "a": "The Grid, three Cards (one blank Card for your own music and two Pattern Cards that show you how to build songs) and a set of building bricks. It doesn't include a charging cable or wall adapter.", "applies": "All products", "status": "Draft", "kw": "starter kit, what's in the box, bricks included, cards included"}, {"id": "KB-061", "cat": "Ordering & shipping", "q": "What's in the All-in Kit?", "a": "Everything in the Starter Kit (the Grid, three Cards and a set of building bricks) plus a USB-C charging cable, a wall adapter and a 3.5mm audio cable for connecting Grid to a speaker or stereo.", "applies": "All products", "status": "Confirmed", "kw": "all-in kit, everything, complete, what's in the box, cables included"}, {"id": "KB-062", "cat": "Ordering & shipping", "q": "Which bundle should I choose?", "a": "Choose the Base unit if you already have lots of building bricks and a USB-C charger, or if this is your second Grid. Choose the Starter Kit if you want bricks and songs to get going and already have a USB-C charger. Choose the All-in Kit if you want everything in one box, ready to charge and plug into a speaker.", "applies": "All products", "status": "Draft", "kw": "which kit, recommend, choose, best option, gift"}, {"id": "KB-063", "cat": "Safety & care", "q": "What is Grid made of?", "a": "Every part of Grid, including the Cards, is injection-molded PC/ABS plastic. Nothing is painted: the color is in the plastic itself, so there's no paint to chip or wear off.", "applies": "All products", "status": "Draft", "kw": "materials, plastic, pc/abs, abs, polycarbonate, paint, finish, what is it made of, durable"}, {"id": "KB-065", "cat": "Ordering & shipping", "q": "Can I buy the charging and audio cables separately?", "a": "Yes. The Cable Kit has a USB-C charging cable, a wall adapter and a 3.5mm audio cable, the same ones that come in the All-in Kit, for $24.99. It's handy if you bought a Base unit or Starter Kit and don't have a USB-C charger.", "applies": "All products", "status": "Draft", "kw": "cable kit, charger, wall adapter, usb-c cable, audio cable, aux, buy cables"}, {"id": "KB-066", "cat": "Connectivity & MIDI", "q": "Can I join different sizes of Grid?", "a": "Grid and Grid Ultra can join each other: Grid Ultra is twice as wide as Grid, so two Grids side by side snap onto the top edge of a Grid Ultra. Playing layered, the playhead crosses the left Grid and then the right one, in step with the Grid Ultra's 32 steps below. In serial playback the music plays the left Grid, then the right Grid, then the Grid Ultra. Grid Pico joins only with other Grid Picos, not with Grid or Grid Ultra.", "applies": "All products", "status": "Confirmed", "kw": "mix sizes, grid pico and grid, grid ultra and grid, join different, combine sizes"}], "facts": [{"text": "Every brick color is an instrument: white drums, yellow bass, green guitar, blue marimba and red synth.", "ref": "KB-008"}, {"text": "Each row on the grid is a note. From the bottom up, the rows climb from C to B.", "ref": "KB-009"}, {"text": "Up to four Grids snap together with magnets and play as one composition.", "ref": "KB-027"}, {"text": "Grid Ultra is twice as wide as Grid, so two Grids fit side by side along its top edge.", "ref": "KB-066"}, {"text": "Cards move freely between Grid and Grid Ultra, which holds two side by side.", "ref": "KB-051"}, {"text": "Your bricks need no chips or batteries. Any standard building brick works, and every color plays as its closest instrument color.", "ref": "KB-044"}, {"text": "Turn the Speed dial to the left and Grid plays your pattern backward.", "ref": "KB-016"}, {"text": "White bricks play a different drum on every row, from the kick at the bottom to the crash at the top.", "ref": "KB-010"}, {"text": "You can replace Grid's battery yourself with a Phillips screwdriver.", "ref": "KB-056"}, {"text": "ELSE Radio plays music built only from Grid bricks, 24 hours a day.", "ref": "KB-030"}, {"text": "Stacked Grids play together by default. Double-press the bottom Grid to play them in order, top to bottom.", "ref": "KB-027"}, {"text": "The All-in Kit saves you $9.99 on the charging and audio cables.", "ref": "KB-003"}], "faq": ["KB-001", "KB-006", "KB-008", "KB-009", "KB-002", "KB-058", "KB-003", "KB-051", "KB-027", "KB-044", "KB-056", "KB-030", "KB-039"]}</script>
+<!-- ================= SUPPORT ================= -->
+<div class="page" data-page="support">
+  <section class="page-hero support-hero"><div class="wrap">
+    <div class="eyebrow">Support</div>
+    <h1 class="dyk-h">Did you know:</h1>
+    <div class="dyk">
+      <p class="dyk-fact" id="dykFact"></p>
+      <div class="dyk-ctrls">
+        <button class="pill-btn" id="dykMore" type="button">Tell me more</button>
+        <button class="pill-btn quiet" id="dykPause" type="button" aria-pressed="false">Pause</button>
+      </div>
+    </div>
+    <h2 class="ask-h">Ask me anything else</h2>
+    <form class="ask" id="askForm" role="search">
+      <label class="sr-only" for="askInput">Ask a question about Grid</label>
+      <input id="askInput" class="search" type="search" placeholder="For example: can I connect two Grids?" autocomplete="off" enterkeyhint="search">
+      <button class="btn primary" type="submit">Ask</button>
+    </form>
+    <div id="askResult" class="ask-result" aria-live="polite"></div>
+  </div></section>
+  <section><div class="wrap">
+    <div class="grid g4">
+      <a class="card" href="#/support/setup" style="text-decoration:none"><h3>Getting started</h3><p>Unbox, charge and play your first pattern.</p></a>
+      <a class="card" href="#/support/guide" style="text-decoration:none"><h3>Brick guide</h3><p>What each row, column and color does.</p></a>
+      <a class="card" href="#/shipping" style="text-decoration:none"><h3>Orders &amp; shipping</h3><p>Delivery times, returns and exchanges.</p></a>
+      <a class="card" href="#/warranty" style="text-decoration:none"><h3>Warranty</h3><p>What's covered and how to make a claim.</p></a>
+    </div>
+    <h2 style="margin-top:56px">Frequently asked questions</h2>
+    <div id="faq" style="margin-top:20px"></div>
+    <div class="card" style="margin-top:36px"><h3>Still need help?</h3><p>Our team answers every message.</p><a class="btn primary" href="#/contact">Contact support</a></div>
+  </div></section>
+</div>
+
+<div class="page" data-page="setup">
+  <section class="page-hero"><div class="wrap prose">
+    <div class="crumbs"><a href="#/support">Support</a> / Getting started</div>
+    <h1>Getting started</h1>
+    <h3>1. Charge</h3><p>Plug Grid into any USB-C power source. The light on the side turns green when it is ready.</p>
+    <h3>2. Power on</h3><p>Slide the switch on top. The grid lights up and the playhead starts to move.</p>
+    <h3>3. Place your first beat</h3><p>Put a white brick in the bottom row at the far left for a kick, then another in the middle of the bottom row. Add white bricks five rows up between them for a snare.</p>
+    <h3>4. Add a bassline</h3><p>Yellow bricks play bass. Try a few on the lowest rows to lock in with the kick.</p>
+    <h3>5. Explore</h3><p>Twist Speed to change the tempo and Octave to shift everything up or down. Need ideas? <a href="#/radio">Tune in to ELSE Radio</a>.</p>
+  </div></section>
+</div>
+
+<div class="page" data-page="guide">
+  <section class="page-hero"><div class="wrap prose">
+    <div class="crumbs"><a href="#/support">Support</a> / Brick guide</div>
+    <h1>Brick guide</h1>
+    <p>Rows are pitches, columns are time and colors are instruments.</p>
+    <h3>Drum rows (white bricks)</h3>
+    <p>From the bottom up: Kick, Low Tom, Mid Tom, High Tom, Snare, Rim, Clap, Shaker, Closed Hat, Open Hat, Tambourine, Crash.</p>
+    <h3>Melodic rows (colored bricks)</h3>
+    <p>From the bottom up: C, C#, D, D#, E, F, F#, G, G#, A, A#, B. Twist Octave to move the whole range.</p>
+    <div class="legend" style="margin-top:20px">
+      <div style="--c:var(--yellow)"><img class="brick-iso" src="img/bricks/brick-yellow.webp" alt="Yellow brick" width="40" height="51" loading="lazy"><span>Bass</span><button type="button" class="sample-btn" data-sample="bass" aria-label="Play a bass sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+      <div style="--c:var(--green)"><img class="brick-iso" src="img/bricks/brick-green.webp" alt="Green brick" width="40" height="51" loading="lazy"><span>Guitar</span><button type="button" class="sample-btn" data-sample="guitar" aria-label="Play a guitar sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+      <div style="--c:var(--blue)"><img class="brick-iso" src="img/bricks/brick-blue.webp" alt="Blue brick" width="40" height="51" loading="lazy"><span>Keys</span><button type="button" class="sample-btn" data-sample="keys" aria-label="Play a keys sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+      <div style="--c:var(--red)"><img class="brick-iso" src="img/bricks/brick-red.webp" alt="Red brick" width="40" height="51" loading="lazy"><span>Synth</span><button type="button" class="sample-btn" data-sample="synth" aria-label="Play a synth sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= HOW IT WORKS ================= -->
+<div class="page" data-page="how-it-works">
+  <section class="page-hero"><div class="wrap prose">
+    <h1>Hello, this is Grid.</h1>
+    <p class="lede how-sub">It's pretty simple, and that's pretty smart.</p>
+    <video id="howFilm" class="how-film" muted loop playsinline preload="none" poster="img/how/grid-led-playhead.webp" width="1200" height="750" aria-label="Grid from above: a column of white lights, the playhead, steps across the grid from left to right, over and over"><source src="img/how/grid-led-playhead.mp4" type="video/mp4"></video>
+  </div></section>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<div class="page" data-page="about">
+  <section class="page-hero"><div class="wrap">
+    <div class="eyebrow">About</div>
+    <h1>We think music is for making.</h1>
+    <p class="lede">We are a small team of designers and engineers making an instrument for anyone, because music should be for everyone and play can be productive.</p>
+  </div></section>
+  <section><div class="wrap">
+    <div class="grid g3">
+      <div class="card"><h3>Hands first</h3><p>Every sound on Grid comes from something you can touch and move.</p></div>
+      <div class="card"><h3>Real skills</h3><p>Our layouts follow studio conventions, so play turns into real production know-how.</p></div>
+      <div class="card"><h3>Made to share</h3><p>A pattern is just bricks on a grid, so anyone can copy it, remix it and pass it on.</p></div>
+    </div>
+  </div></section>
+</div>
+
+<div class="page" data-page="press">
+  <section class="page-hero"><div class="wrap prose">
+    <div class="crumbs"><a href="#/about">About</a> / Press</div>
+    <h1>Press</h1>
+    <p>For interviews, review units and brand assets, write to us through the <a href="#/contact">contact form</a> and choose "Press".</p>
+    <h3>Brand assets</h3>
+    <p>The ELSE wordmark is one drawing whose colors change with where it is used. Each letter is eight nested lines that blend from an outer color to an inner color, and the square has its own color.</p>
+  </div>
+  <div class="wrap" style="margin-top:8px">
+    <div class="mark-stage" id="markStage"><svg class="else-mark" id="markDemo" role="img" aria-label="ELSE"><use href="#else-mark"/></svg></div>
+    <div class="mark-ctrls">
+      <label>Outer lines<input type="color" id="mFrom" value="#4788c8"></label>
+      <label>Inner lines<input type="color" id="mTo" value="#c6d92c"></label>
+      <label>Square<input type="color" id="mDot" value="#dde23d"></label>
+      <label>Background<input type="color" id="mBg" value="#223e98"></label>
+      <div class="presets" id="mPresets"></div>
+    </div>
+    <div class="snippet" id="mSnippet"></div>
+  </div>
+  <div class="wrap prose">
+    <h3>Boilerplate</h3>
+    <p>Grid is a music player that turns standard building bricks into songs. Rows set the pitch, columns set the timing and brick colors choose the instrument, making rhythm and melody visible and hands-on.</p>
+  </div></section>
+</div>
+
+<div class="page" data-page="careers">
+  <section class="page-hero"><div class="wrap prose">
+    <div class="crumbs"><a href="#/about">About</a> / Careers</div>
+    <h1>Careers</h1>
+    <p>We are not hiring for open roles right now. If you love music, hardware or play, we would still like to hear from you through the <a href="#/contact">contact form</a>.</p>
+  </div></section>
+</div>
+
+<!-- ================= CONTACT / WAITLIST ================= -->
+<div class="page" data-page="contact">
+  <section class="page-hero"><div class="wrap">
+    <div class="eyebrow">Contact</div>
+    <h1>Say hello.</h1>
+    <form class="form js-form" novalidate style="margin-top:24px">
+      <label>Name<input required name="name" autocomplete="name"></label>
+      <label>Email<input required type="email" name="email" autocomplete="email"></label>
+      <label>Topic<select name="topic"><option>Product question</option><option>Order or shipping</option><option>Education</option><option>Press</option><option>Something else</option></select></label>
+      <label>Message<textarea required name="message"></textarea></label>
+      <div><button class="btn primary" type="submit">Send message</button></div>
+      <div class="ok" role="status">Thanks! Your message is on its way.</div>
+    </form>
+  </div></section>
+</div>
+
+<div class="page" data-page="waitlist">
+  <section class="page-hero"><div class="wrap">
+    <div class="cta">
+      <div><div class="eyebrow" style="color:#10200f">Waitlist</div><h1 style="font-size:clamp(36px,6vw,64px)">Be first to play.</h1><p>Launch news, early pricing and new ELSE Radio genres. No spam, unsubscribe anytime.</p></div>
+      <form class="js-wait" novalidate>
+        <input type="email" required placeholder="you@example.com" aria-label="Email address">
+        <button class="btn" type="submit">Join</button>
+        <div class="ok" role="status">You're on the list. We'll be in touch.</div>
+      </form>
+    </div>
+  </div></section>
+</div>
+
+<!-- ================= POLICIES ================= -->
+<div class="page" data-page="shipping">
+  <section class="page-hero"><div class="wrap prose">
+    <div class="crumbs"><a href="#/support">Support</a> / Orders &amp; shipping</div>
+    <h1>Orders, shipping &amp; returns</h1>
+    <p>Shipping regions, delivery times and costs will be posted before launch.</p>
+    <h3>Returns</h3><p>Our return window and how to start a return will be listed here.</p>
+    <h3>Exchanges</h3><p>Details on swapping a damaged or incorrect item will be listed here.</p>
+  </div></section>
+</div>
+<div class="page" data-page="warranty">
+  <section class="page-hero"><div class="wrap prose">
+    <div class="crumbs"><a href="#/support">Support</a> / Warranty</div>
+    <h1>Warranty</h1>
+    <p>Warranty length, what it covers and how to file a claim will be published before Grid ships.</p>
+  </div></section>
+</div>
+<div class="page" data-page="privacy">
+  <section class="page-hero"><div class="wrap prose"><h1>Privacy policy</h1><p>Placeholder. Describe what data the site, waitlist and companion app collect, why, and how people can ask for it to be deleted.</p></div></section>
+</div>
+<div class="page" data-page="terms">
+  <section class="page-hero"><div class="wrap prose"><h1>Terms of use</h1><p>Placeholder for the site's terms of use and terms of sale.</p></div></section>
+</div>
+<div class="page" data-page="accessibility">
+  <section class="page-hero"><div class="wrap prose"><h1>Accessibility</h1><p>Placeholder for the accessibility statement and how to report a barrier.</p></div></section>
+</div>
+<div class="page" data-page="404">
+  <section class="page-hero"><div class="wrap"><h1>Off the grid.</h1><p class="lede">We couldn't find that page.</p><a class="btn primary" href="#/">Back home</a></div></section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#/" aria-label="ELSE home"><svg class="else-mark else-mark--sm" role="img" aria-label="ELSE"><use href="#else-mark-sm"/></svg></a>
+        <p style="margin-top:14px;max-width:280px">Build beats with bricks.</p>
+      </div>
+      <div><h4>Shop</h4><ul><li><a href="#/products">All products</a></li><li><a href="#/products/grid-pico">Grid Pico</a></li><li><a href="#/products/grid">Grid</a></li><li><a href="#/products/grid-ultra">Grid Ultra</a></li></ul></div>
+      <div><h4>Play</h4><ul><li><a href="#/playground">Product Playground</a></li><li><a href="#/radio">Inspiration Radio</a></li><li><a href="#/education">Education</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#/support">Support</a></li><li><a href="#/shipping">Shipping &amp; returns</a></li><li><a href="#/warranty">Warranty</a></li><li><a href="#/contact">Contact</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#/about">About</a></li><li><a href="#/press">Press</a></li><li><a href="#/careers">Careers</a></li><li><a href="#/waitlist">Waitlist</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 ELSE. Grid, Grid Pico and Grid Ultra are products of ELSE. All rights reserved.</span><span><a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a> · <a href="#/accessibility">Accessibility</a></span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const C = { w: "#f4f4ef", r: "#e5483b", y: "#f5b400", g: "#3fae49", b: "#2f6fe0" };
+
+  // ---------- Product data (specs are drafts to refine) ----------
+  const PRODUCTS = [
+    { id: "grid-pico", studs: 17.6, name: "Grid Pico", tag: "Pocket size", rows: 8, cols: 8, price: "From $39.99", bundles: ["$39.99", "$49.99", "$64.99"], cards: 1,
+      blurb: "8 natural notes and 8 beats. Perfect for quick ideas on the go.",
+      specs: [["Grid", "8 rows × 8 columns"], ["Notes", "8 natural notes, C to C, no sharps or flats"], ["Loop length", "8 steps"], ["Instruments", "Drums, bass, guitar, marimba, synth"], ["Controls", "Volume, Speed, Play / Hold"], ["Sound", "Built-in speaker"], ["Power", "USB-C rechargeable"], ["Battery", "User-replaceable with a Phillips screwdriver"]] },
+    { id: "grid", studs: 26.7, name: "Grid", tag: "The original", rows: 12, cols: 16, price: "From $99.99", bundles: ["$99.99", "$119.99", "$134.99"], cards: 1,
+      blurb: "Sixteen steps, twelve notes. The classic one-bar loop, just like a drum machine.",
+      specs: [["Grid", "12 rows × 16 columns"], ["Notes", "12 notes, C to B, every half step"], ["Loop length", "1 bar of 16 steps"], ["Instruments", "Drums, bass, guitar, marimba, synth"], ["Controls", "Volume, Effect, Octave, Speed, Play / Hold"], ["Sound", "Built-in speaker"], ["Power", "USB-C rechargeable"], ["Battery", "User-replaceable with a Phillips screwdriver"]] },
+    { id: "grid-ultra", studs: 42.4, name: "Grid Ultra", tag: "For longer songs", rows: 12, cols: 32, price: "From $129.99", bundles: ["$129.99", "$149.99", "$164.99"], cards: 2,
+      blurb: "Twice the width for full phrases, verses and melodies that need room to breathe.",
+      specs: [["Grid", "12 rows × 32 columns"], ["Notes", "12 notes, C to B, every half step"], ["Loop length", "Up to 8 bars"], ["Instruments", "Drums, bass, guitar, marimba, synth"], ["Controls", "Volume, Effect, Octave, Speed, Play / Hold"], ["Sound", "Built-in speaker"], ["Power", "USB-C rechargeable"], ["Battery", "User-replaceable with a Phillips screwdriver"]] },
+  ];
+  const seed = (n) => { let s = n; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  const dotGrid = (rows, cols, scale = 1) => {
+    const r = seed(rows * 100 + cols), cells = [];
+    const size = Math.max(4, Math.min(9, Math.floor((cols > 20 ? 210 : 200) / cols))) * scale;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const row = rows - 1 - y; let c = "";
+      if (row === 0 && x % 4 === 0) c = C.w; else if (row === Math.round(rows * 0.4) && x % 8 === 4) c = C.w;
+      else if (r() < 0.06) c = [C.r, C.y, C.g, C.b][Math.floor(r() * 4)];
+      cells.push(`<i${c ? ' class="b"' : ""} style="width:${size}px;height:${size}px${c ? ";background:" + c : ""}"></i>`);
+    }
+    return `<div class="dotgrid" style="grid-template-columns:repeat(${cols},${size}px);gap:${Math.max(2, Math.round(size / 3))}px">${cells.join("")}</div>`;
+  };
+  const card = (p) => `<a class="card product-card" href="#/products/${p.id}"><div class="shot shot-photo"><img class="card-photo card-still" src="img/${p.id}-card.webp" width="1200" height="900" alt="" aria-hidden="true" decoding="async"><video class="card-photo card-film" muted loop playsinline preload="none" poster="img/${p.id}-card.webp" width="1200" height="900" aria-label="${p.name}, three-quarter view, with building bricks on its Card"><source src="img/${p.id}-card.mp4" type="video/mp4"></video></div><h3>${p.name}</h3><p>${p.blurb}</p><div class="card-foot"><div class="price">${p.price}</div><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a>`;
+  document.getElementById("homeProducts").innerHTML = PRODUCTS.map(card).join("");
+  document.getElementById("productList").innerHTML = PRODUCTS.map(card).join("");
+  // Product card films: a 40 s loop where every 10 s one brick lifts, travels and sets down on a new stud.
+  // The pauses are baked into the film, so it plays natively with no seeking (smooth on iOS Safari).
+  // Cards start offset by their position, only play while on screen, and reduced motion keeps the still.
+  {
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const films = [...document.querySelectorAll("video.card-film")];
+    const vis = new Map();
+    const sync = (v) => {
+      if (vis.get(v) && !still.matches && !document.hidden) { const p = v.play(); p && p.catch && p.catch(() => {}); }
+      else v.pause();
+    };
+    // The still sits underneath; the film fades in only once it is actually playing, so there is no blank flash while it loads.
+    films.forEach((v) => v.addEventListener("playing", () => v.classList.add("is-live"), { once: true }));
+    films.forEach((v, i) => v.addEventListener("loadedmetadata", () => { try { v.currentTime = (i % 3) * 3.3; } catch (e) {} }, { once: true }));
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        const v = en.target; vis.set(v, en.isIntersecting);
+        if (en.isIntersecting && v.preload !== "auto") v.preload = "auto";
+        sync(v);
+      }
+    }, { threshold: 0.4 });
+    films.forEach((v) => io.observe(v));
+    document.addEventListener("visibilitychange", () => films.forEach(sync));
+    still.addEventListener && still.addEventListener("change", () => films.forEach(sync));
+  }
+  document.querySelectorAll(".swipe-dots").forEach((dots) => {
+    const row = document.getElementById(dots.dataset.for);
+    const cards = [...row.children];
+    dots.innerHTML = cards.map((c, i) => `<button type="button" aria-label="Show ${PRODUCTS[i].name}"></button>`).join("");
+    const btns = [...dots.children];
+    const mark = () => {
+      const i = Math.round(row.scrollLeft / Math.max(1, row.clientWidth));
+      btns.forEach((b, j) => b.setAttribute("aria-current", j === Math.min(i, btns.length - 1) ? "true" : "false"));
+    };
+    btns.forEach((b, j) => b.addEventListener("click", () => row.scrollTo({ left: cards[j].offsetLeft - cards[0].offsetLeft, behavior: "smooth" })));
+    row.addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+    mark();
+  });
+  const BUNDLES = [
+    { name: "Base unit", short: "Grid and Card" },
+    { name: "Starter Kit", short: "Adds Cards and bricks" },
+    { name: "All-in Kit", short: "Adds charger and cables" },
+  ];
+  const bundleBox = (p, i) => {
+    const cardWord = p.id === "grid-pico" ? "Grid Pico Cards" : "Cards";
+    const base = p.cards === 2 ? `${p.name} and 2 ${cardWord}` : `${p.name} and 1 ${cardWord.replace(/s$/, "")}`;
+    const kit = `${p.name}, 3 ${cardWord} (1 blank and 2 Pattern Cards with songs) and a set of building bricks`;
+    return [
+      `${base}. No bricks, charging cable or wall adapter: for brick fans who already have plenty, or a second Grid.`,
+      `${kit}. Charge it with a USB-C cable and adapter you already have.`,
+      `${kit}, plus a USB-C charging cable, a wall adapter and a 3.5mm audio cable. Saves $9.99 on the cables.`,
+    ][i];
+  };
+  const VIEW_ALT = {
+    "hero": "three-quarter view, top", "front": "top view", "side": "side view showing the USB-C port, audio jack and Play/Hold switch",
+    "back": "back view with the ELSE logo and battery panel screws", "iso": "angled view from the front corner",
+    "detail-knobs": "close-up of the Speed, Volume, Octave and Effect dials", "lifestyle-plinth": "on a speckled green plinth with bricks on its Card",
+    "detail-cards": "close-up of a stack of clear 12 × 16 Cards",
+    "swap": "the Card and its bricks lifting out and a new Card with different bricks dropping into place",
+  };
+  const VIEWS = {
+    "grid-pico": ["01-hero", "08-swap", "02-front", "03-side", "04-back", "05-iso"],
+    "grid": ["01-hero", "08-swap", "02-front", "05-iso", "06-detail-knobs", "07-lifestyle-plinth", "03-side", "04-back"],
+    "grid-ultra": ["01-hero", "08-swap", "05-iso", "06-detail-knobs", "02-front", "03-side", "04-back"],
+  };
+  // Products whose hero view is a short film: bricks drop onto the empty Grid, then it holds the finished pattern.
+  const HERO_FILM = { "grid": true, "grid-pico": true, "grid-ultra": true };
+  // The "08-swap" view is a looping film: the Card lifts out and a new Card with different bricks drops in.
+  const SWAP_FILM = "08-swap";
+  const viewAlt = (p, v) => `${p.name}, ${VIEW_ALT[v.replace(/^\d+-/, "")] || "product view"}`;
+  const renderProduct = (id) => {
+    const p = PRODUCTS.find((x) => x.id === id); if (!p) return false;
+    document.getElementById("productDetail").innerHTML = `
+      <div class="crumbs"><a href="#/products">Products</a> / ${p.name}</div>
+      <div class="feature-split">
+        <div class="pdp-gallery">
+          <figure class="pdp-main">${HERO_FILM[p.id] && VIEWS[p.id][0] === "01-hero" ? `<video id="pdpFilm" muted playsinline preload="auto" poster="img/pdp/${p.id}-01-hero-start.webp" width="1080" height="1080" aria-label="${p.name}: building bricks drop one by one onto the empty Card, left to right, and land on their studs"><source src="img/pdp/${p.id}-01-hero.mp4" type="video/mp4"><source src="img/pdp/${p.id}-01-hero.webm" type="video/webm"></video>` : ""}${VIEWS[p.id].includes(SWAP_FILM) ? `<video id="pdpSwap" muted loop playsinline preload="none" hidden poster="img/pdp/${p.id}-08-swap.webp" width="1080" height="1080" aria-label="${viewAlt(p, SWAP_FILM)}"><source src="img/pdp/${p.id}-08-swap.mp4" type="video/mp4"></video>` : ""}<img id="pdpMain" src="img/pdp/${p.id}-${VIEWS[p.id][0]}.webp" alt="${viewAlt(p, VIEWS[p.id][0])}" width="1400" height="1400"${HERO_FILM[p.id] && VIEWS[p.id][0] === "01-hero" ? " hidden" : ""}></figure>
+          <div class="pdp-thumbs" role="group" aria-label="${p.name} views">${VIEWS[p.id].map((v, i) => `<button type="button" class="pdp-thumb" data-v="${v}" aria-pressed="${i === 0}" aria-label="Show ${viewAlt(p, v).replace(p.name + ", ", "")}"><img src="img/pdp/${p.id}-${v}-t.webp" alt="" loading="lazy"></button>`).join("")}</div>
+        </div>
+        <div>
+          <h1>${p.name}</h1>
+          <p class="lede">${p.blurb}</p>
+          <div class="bundles" role="radiogroup" aria-label="Choose a bundle">${BUNDLES.map((b, i) => `<button type="button" class="bundle" role="radio" aria-checked="${i === 1}" data-b="${i}"><span class="bn">${b.name}</span><span class="bp">${p.bundles[i]}</span><span class="bs">${i === 0 && p.cards === 2 ? "Grid and 2 Cards" : b.short}</span></button>`).join("")}</div>
+          <div class="row"><a class="btn primary" href="#/waitlist">Join the waitlist</a><a class="btn ghost" href="#/playground">Try the playground</a></div>
+        </div>
+      </div>
+      <h2 style="margin-top:64px">Specs <span class="draft">DRAFT</span></h2>
+      <div class="spec">${p.specs.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join("")}</div>
+      <h2 style="margin-top:64px">In the box</h2>
+      <p class="lede" id="inBox">${bundleBox(p, 1)}</p>`;
+    const pick = (i) => {
+      document.querySelectorAll("#productDetail .bundle").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.b === i)));
+      document.getElementById("inBox").textContent = bundleBox(p, i);
+    };
+    const mainImg = document.getElementById("pdpMain");
+    const film = document.getElementById("pdpFilm");
+    const swapFilm = document.getElementById("pdpSwap");
+    // Plays once each time the hero view is shown; with reduced motion it jumps to the finished pattern.
+    const filmToEnd = () => { try { if (film.duration) film.currentTime = film.duration - 0.05; } catch (e) {} };
+    const playFilm = () => {
+      if (!film) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        film.pause();
+        if (film.readyState >= 1) filmToEnd(); else film.addEventListener("loadedmetadata", filmToEnd, { once: true });
+        return;
+      }
+      try { film.currentTime = 0; } catch (e) {}
+      const pl = film.play(); if (pl && pl.catch) pl.catch(() => {});
+    };
+    if (film) playFilm();
+    const thumbs = [...document.querySelectorAll("#productDetail .pdp-thumb")];
+    const show = (t) => {
+      if (t.getAttribute("aria-pressed") === "true") return;
+      thumbs.forEach((b) => b.setAttribute("aria-pressed", String(b === t)));
+      const v = t.dataset.v;
+      if (swapFilm) {
+        if (v === SWAP_FILM) {
+          if (film) { film.pause(); film.hidden = true; }
+          mainImg.hidden = true; swapFilm.hidden = false;
+          if (swapFilm.preload !== "auto") swapFilm.preload = "auto";
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            try { swapFilm.currentTime = 0; } catch (e) {}
+            const pl = swapFilm.play(); if (pl && pl.catch) pl.catch(() => {});
+          }
+          return;
+        }
+        swapFilm.pause(); swapFilm.hidden = true;
+      }
+      if (film) {
+        if (v === "01-hero") { mainImg.hidden = true; film.hidden = false; playFilm(); return; }
+        film.pause(); film.hidden = true; mainImg.hidden = false;
+      }
+      const next = new Image();
+      next.src = `img/pdp/${p.id}-${v}.webp`;
+      mainImg.classList.add("fading");
+      const swap = () => { mainImg.src = next.src; mainImg.alt = viewAlt(p, v); requestAnimationFrame(() => mainImg.classList.remove("fading")); };
+      (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
+    };
+    thumbs.forEach((t, i) => {
+      t.addEventListener("click", () => show(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return; e.preventDefault(); const n = thumbs[(i + d + thumbs.length) % thumbs.length]; show(n); n.focus();
+      });
+    });
+    const btns = [...document.querySelectorAll("#productDetail .bundle")];
+    btns.forEach((b, i) => {
+      b.addEventListener("click", () => pick(i));
+      b.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+        if (!d) return; e.preventDefault(); const n = (i + d + btns.length) % btns.length; pick(n); btns[n].focus();
+      });
+    });
+    return true;
+  };
+
+  // ---------- Home hero ----------
+  // Two films, stacked. On opening Home, the power-up "e" (heroE) plays at once in the
+  // front view and fades out, holding its last frame. The first scroll then starts the
+  // drop (heroFilm: tilt to 25° and the bricks fall in); if the "e" is still drawing,
+  // the drop waits for it to end. heroE's last frame is identical to heroFilm's first,
+  // so hiding heroE at the handoff is seamless. With reduced motion neither film plays:
+  // the drop jumps to its last frame, the finished pattern.
+  const heroFilm = document.getElementById("heroFilm");
+  const heroE = document.getElementById("heroE");
+  let heroWantDrop = false;
+  const startDrop = () => {
+    heroWantDrop = false;
+    if (current !== "home") return;
+    heroE.hidden = true;
+    const p = heroFilm.play(); if (p && p.catch) p.catch((err) => { heroDropBlocked = true; heroBlocked(err); });
+  };
+  heroE.addEventListener("ended", () => { if (heroWantDrop) startDrop(); });
+  // If the browser refuses to play (e.g. iPhone Low Power Mode), show the finished pattern instead of an empty Grid.
+  // Some viewers (the Claude app, other in-app browsers, iPhone Low Power Mode) refuse to start any
+  // video until the visitor taps. Then the hero offers a "Tap to power on" button: the tap plays the
+  // "e" and also unlocks the drop, so the first scroll can still start it.
+  let heroDropBlocked = false;
+  const heroPill = document.createElement("button");
+  heroPill.type = "button"; heroPill.className = "hero-tap"; heroPill.textContent = "Tap to power on"; heroPill.hidden = true;
+  heroFilm.parentElement.appendChild(heroPill);
+  const heroUnlock = (v) => {   // play-and-pause inside the tap so later scripted play() calls are allowed
+    try { const p = v.play(); if (p && p.then) p.then(() => { v.pause(); try { v.currentTime = 0; } catch (e) {} }).catch(() => {}); } catch (e) {}
+  };
+  heroPill.addEventListener("click", () => {
+    heroPill.hidden = true;
+    if (heroDropBlocked) {
+      heroDropBlocked = false; heroE.hidden = true;
+      const p = heroFilm.play(); if (p && p.catch) p.catch(() => {});
+      return;
+    }
+    heroUnlock(heroFilm);
+    heroE.hidden = false;
+    try { heroE.currentTime = 0; } catch (e) {}
+    const pe = heroE.play(); if (pe && pe.catch) pe.catch(() => {});
+  });
+  const heroBlocked = (err) => {
+    if (err && err.name === "NotAllowedError") { heroPill.hidden = false; return; }
+    heroE.hidden = true; heroFilm.poster = "img/hero-drop-poster.webp";   // any other failure: show the finished pattern
+  };
+  // Start the "e" only once it can actually be seen: the page is in front, the hero is on
+  // screen and the film has data to play, then wait a beat. Otherwise it can finish behind a
+  // loading screen and the visitor only ever sees the dark Grid.
+  let heroEToken = 0;
+  function heroEWhenSeen() {
+    const token = ++heroEToken;
+    let seen = false, loaded = heroE.readyState >= 3, timer = 0;
+    const go = () => {
+      if (token !== heroEToken || current !== "home" || timer) return;
+      if (!seen || !loaded || document.visibilityState !== "visible") return;
+      timer = setTimeout(() => {
+        if (token !== heroEToken || current !== "home" || heroE.hidden) return;
+        try { heroE.currentTime = 0; } catch (e) {}
+        const pe = heroE.play(); if (pe && pe.catch) pe.catch(heroBlocked);
+      }, 500);
+    };
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) {
+        seen = true; io.disconnect(); go();
+        setTimeout(() => { if (!loaded) { loaded = true; go(); } }, 1200);   // iOS may only load once play() is called
+      }
+    }, { threshold: 0.5 });
+    io.observe(heroE);
+    if (!loaded) { heroE.addEventListener("canplay", () => { loaded = true; go(); }, { once: true }); try { heroE.load(); } catch (e) {} }
+    document.addEventListener("visibilitychange", go);
+  }
+  const heroCalm = matchMedia("(prefers-reduced-motion: reduce)");
+  const heroToEnd = () => { try { if (heroFilm.duration) heroFilm.currentTime = heroFilm.duration - 0.05; } catch (e) {} };
+  const playHero = () => {
+    if (heroCalm.matches) {
+      heroE.pause(); heroE.hidden = true;
+      heroFilm.pause();
+      if (heroFilm.readyState >= 1) heroToEnd(); else heroFilm.addEventListener("loadedmetadata", heroToEnd, { once: true });
+      return;
+    }
+    // Play the "e" now; hold the drop on its first frame until the visitor first scrolls.
+    heroFilm.pause();
+    try { heroFilm.currentTime = 0; } catch (e) {}
+    heroWantDrop = false; heroDropBlocked = false; heroPill.hidden = true;
+    heroE.hidden = false;
+    heroE.pause();
+    try { heroE.currentTime = 0; } catch (e) {}
+    heroEWhenSeen();
+    armHero();
+  };
+  let heroArmed = false;
+  const heroGo = () => {
+    if (!heroArmed) return;
+    heroArmed = false;
+    ["scroll", "wheel", "touchmove", "keydown"].forEach((t) => removeEventListener(t, heroGo));
+    if (current !== "home") return;
+    if (!heroE.hidden && !heroE.ended && !heroE.paused) { heroWantDrop = true; return; }   // let the "e" finish first
+    startDrop();
+  };
+  function armHero() {
+    if (heroArmed) return;
+    heroArmed = true;
+    ["scroll", "wheel", "touchmove", "keydown"].forEach((t) => addEventListener(t, heroGo, { passive: true }));
+  }
+
+  // ELSE Radio promo: a rendered loop of Grid's lights as a graphic equalizer. It plays only while
+  // on screen; if the viewer refuses video before a tap (the Claude app, Low Power Mode), the first tap starts it.
+  (() => {
+    const v = document.getElementById("radioEq");
+    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let inView = false;
+    const retry = () => { if (inView) go(); };
+    const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => addEventListener("pointerdown", retry, { once: true, capture: true })); };
+    new IntersectionObserver((es) => {
+      inView = es.some((e) => e.isIntersecting);
+      if (inView) go(); else v.pause();
+    }, { threshold: 0.25 }).observe(v);
+  })();
+
+  // ---------- Embedded prototypes ----------
+  const shells = { pg: { el: document.getElementById("pgShell"), src: "playground/index.html", title: "Grid product playground" },
+                   rd: { el: document.getElementById("rdShell"), src: "radio/index.html", title: "ELSE Radio" } };
+  const onAir = document.getElementById("onAir");
+  let radioPlaying = false;
+  const load = (k) => {
+    const s = shells[k]; if (s.el.querySelector("iframe")) return;
+    const f = document.createElement("iframe"); f.src = s.src; f.title = s.title; f.allow = "autoplay; fullscreen";
+    s.el.querySelector(".embed-cover")?.remove(); s.el.appendChild(f);
+    if (k === "rd") {
+      // The radio shows its own welcome card and only makes sound after its
+      // play button is tapped, so it loads straight away (one tap to listen).
+      radioPlaying = false;
+      f.addEventListener("load", () => {
+        try {
+          f.contentDocument.getElementById("rbTune")?.addEventListener("click", () => { radioPlaying = true; updateOnAir(); });
+        } catch (e) { radioPlaying = true; }
+      });
+    }
+  };
+  const unload = (k) => {
+    const s = shells[k], f = s.el.querySelector("iframe"); if (!f) return;
+    f.remove();
+    if (k === "rd") { radioPlaying = false; return; }
+  };
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-load]"); if (b) load(b.dataset.load); });
+  // Mini player: the round button pauses / resumes the station (mutes its sound
+  // while the live schedule keeps running); a tap anywhere else in the pill
+  // opens the Radio page.
+  const radioPP = document.getElementById("radioPP");
+  const radioApi = () => { try { return shells.rd.el.querySelector("iframe")?.contentWindow?.RADIO || null; } catch (e) { return null; } };
+  const showPP = () => {
+    const paused = !!radioApi()?.muted;
+    onAir.classList.toggle("is-paused", paused);
+    radioPP.setAttribute("aria-label", paused ? "Play ELSE Radio" : "Pause ELSE Radio");
+  };
+  radioPP.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const R = radioApi(); if (!R || !R.setMuted) return;
+    R.setMuted(!R.muted); showPP();
+  });
+  onAir.addEventListener("click", (e) => {
+    if (e.target.closest("#radioPP") || e.target.closest("a")) return;
+    location.hash = "#/radio";
+  });
+  const updateOnAir = () => { onAir.classList.toggle("show", radioPlaying && !!shells.rd.el.querySelector("iframe") && current !== "radio"); showPP(); };
+
+  // ---------- Full screen (in-page, with an exit button over the embed) ----------
+  let fullKey = null;
+  const fsButtons = (k) => document.querySelectorAll(`[data-fs="${k}"]`);
+  const setFull = (k, on) => {
+    const s = shells[k]; if (!s) return;
+    if (on) { if (fullKey && fullKey !== k) setFull(fullKey, false); load(k); }
+    s.el.classList.toggle("is-full", on);
+    document.documentElement.classList.toggle("embed-full", on);
+    fsButtons(k).forEach((b) => b.setAttribute("aria-pressed", String(on)));
+    fullKey = on ? k : null;
+    if (on) {
+      // Use the browser's real full screen where it exists (not iPhone); the
+      // fixed layout above covers the page either way.
+      if (s.el.requestFullscreen && !document.fullscreenElement) s.el.requestFullscreen().catch(() => {});
+      s.el.querySelector(".fs-exit").focus({ preventScroll: true });
+    } else {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      fsButtons(k).forEach((b) => b.focus({ preventScroll: true }));
+    }
+  };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-fs]"); if (t) { setFull(t.dataset.fs, fullKey !== t.dataset.fs); return; }
+    if (e.target.closest("[data-fs-exit]") && fullKey) setFull(fullKey, false);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && fullKey) setFull(fullKey, false); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && fullKey) setFull(fullKey, false); });
+
+  // ---------- Router ----------
+  const pages = [...document.querySelectorAll(".page")];
+  const navLinks = [...document.querySelectorAll(".nav a")];
+  const alias = { "": "home", "support/setup": "setup", "support/guide": "guide" };
+  let current = "";
+  const route = () => {
+    const path = location.hash.replace(/^#\/?/, "").replace(/\/$/, "");
+    let name = alias[path] ?? path;
+    if (path.startsWith("products/")) name = renderProduct(path.split("/")[1]) ? "product" : "404";
+    if (!pages.some((p) => p.dataset.page === name)) name = "404";
+    // Only one thing makes sound: the playground stops when you leave it,
+    // and opening it stops the radio.
+    if (current === "playground" && name !== "playground") unload("pg");
+    if (name === "playground") { unload("rd"); load("pg"); } // opens ready to play, no start step
+    if (fullKey) setFull(fullKey, false);
+    // Leaving the radio before tuning in resets it to the welcome card.
+    if (current === "radio" && name !== "radio" && !radioPlaying) unload("rd");
+    if (name === "radio") load("rd");
+    current = name;
+    pages.forEach((p) => p.classList.toggle("on", p.dataset.page === name));
+    if (name === "home") playHero(); else { heroFilm.pause(); heroE.pause(); heroPill.hidden = true; }
+    // How it works film: plays only while its page is showing; reduced motion keeps the still.
+    const howFilm = document.getElementById("howFilm");
+    if (howFilm) {
+      if (name === "how-it-works" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        howFilm.preload = "auto"; const hp = howFilm.play(); if (hp && hp.catch) hp.catch(() => {});
+      } else howFilm.pause();
+    }
+    const top = name === "product" ? "products" : ["setup", "guide", "shipping", "warranty"].includes(name) ? "support" : ["press", "careers"].includes(name) ? "about" : name;
+    navLinks.forEach((a) => a.classList.toggle("active", a.dataset.r === top));
+    document.getElementById("nav").classList.remove("open");
+    document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+    const t = { press: "Press & brand — ELSE", home: "ELSE — Grid, build music with bricks", playground: "Product Playground — Grid", radio: "ELSE Radio — Grid", "how-it-works": "How it works — Grid" }[name];
+    document.title = t || (name.charAt(0).toUpperCase() + name.slice(1) + " — Grid");
+    window.scrollTo(0, 0);
+    updateOnAir();
+  };
+  window.addEventListener("hashchange", route);
+  route();
+
+  document.getElementById("menuBtn").addEventListener("click", (e) => {
+    const n = document.getElementById("nav"); n.classList.toggle("open");
+    e.currentTarget.setAttribute("aria-expanded", String(n.classList.contains("open")));
+  });
+
+  // ---------- Support: Did you know + Ask me anything (data: product knowledge base) ----------
+  {
+  // Matches a visitor's question to knowledge-base entries. Runs in the browser, no server.
+  const makeAsk = (KB) => {
+    const STOP = new Set(("a an the is are am be been do does did i im you your my me we our us it its of to in on for with and or " +
+      "can could would will should how what whats which who where why there this that these those any some get got have has " +
+      "much many about just if at by from as so not no yes please tell know want need does doesnt dont use using thing things one work works working").split(" "));
+    const SYN = {
+      lego: "brick", legos: "brick", block: "brick", blocks: "brick", piece: "brick", pieces: "brick",
+      price: "cost", prices: "cost", pricing: "cost", priced: "cost", expensive: "cost", cheap: "cost", cheapest: "cost", dollars: "cost",
+      tempo: "speed", bpm: "speed", fast: "speed", faster: "speed", slow: "speed", slower: "speed",
+      loud: "volume", louder: "volume", quiet: "volume", quieter: "volume",
+      kid: "kids", child: "kids", children: "kids", toddler: "kids", age: "kids", ages: "kids", old: "kids",
+      when: "ship", shipping: "ship", deliver: "ship", delivery: "ship", release: "ship", launch: "ship", available: "ship", preorder: "ship",
+      connect: "join", connecting: "join", combine: "join", link: "join", attach: "join", stack: "join", stacked: "join", stacking: "join", together: "join", multiple: "join",
+      headphone: "audio", headphones: "audio", earphones: "audio", aux: "audio", jack: "audio", speakers: "speaker",
+      plate: "card", plates: "card", baseplate: "card", panel: "card", template: "pattern", templates: "pattern",
+      recharge: "charge", charging: "charge", charger: "charge", charged: "charge", batteries: "battery",
+      computer: "midi", daw: "midi", ableton: "midi", garageband: "midi", logic: "midi",
+      phone: "app", application: "app", bluetooth: "app",
+      colour: "color", colours: "color", colors: "color",
+      backwards: "backward", reverse: "backward",
+      made: "material", plastic: "material", materials: "material",
+      powered: "charge", bundle: "kit", bundles: "kit", kits: "kit",
+    };
+    const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w);
+    const toks = (s) => String(s).toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9#♯]+/g, " ").split(" ")
+      .filter((w) => w && !STOP.has(w)).map((w) => stem(SYN[w] || w));
+    const docs = KB.entries.map((e) => {
+      const f = { q: new Set(toks(e.q)), kw: new Set(toks(e.kw)), cat: new Set(toks(e.cat)), a: new Map() };
+      toks(e.a).forEach((t) => f.a.set(t, (f.a.get(t) || 0) + 1));
+      const all = new Set([...f.q, ...f.kw, ...f.cat, ...f.a.keys()]);
+      const phrases = e.kw.split(",").map((p) => toks(p).join(" ")).filter((p) => p.includes(" "));
+      return { e, f, all, phrases };
+    });
+    const df = new Map();
+    docs.forEach((d) => d.all.forEach((t) => df.set(t, (df.get(t) || 0) + 1)));
+    const idf = (t) => Math.log(1 + docs.length / (df.get(t) || docs.length * 4));
+    return (query, n = 4) => {
+      const qt = [...new Set(toks(query))];
+      if (!qt.length) return [];
+      const qs = " " + toks(query).join(" ") + " ";
+      const total = qt.reduce((s, t) => s + idf(t), 0) || 1;
+      return docs.map((d) => {
+        let s = 0, hit = 0;
+        qt.forEach((t) => {
+          const k = (d.f.q.has(t) ? 3 : 0) + (d.f.kw.has(t) ? 2 : 0) + (d.f.cat.has(t) ? 0.5 : 0) + Math.min(d.f.a.get(t) || 0, 2) * 0.25;
+          if (k) { s += idf(t) * k; hit += idf(t); }
+        });
+        d.phrases.forEach((p) => { if (qs.includes(" " + p + " ")) s += 4; });
+        return { e: d.e, score: s / total, cover: hit / total };
+      }).filter((r) => r.cover >= 0.34 && r.score >= 0.9).sort((a, b) => b.score - a.score).slice(0, n);
+    };
+  };
+
+    const KB = JSON.parse(document.getElementById("kbData").textContent);
+    const byId = Object.fromEntries(KB.entries.map((e) => [e.id, e]));
+    const ask = makeAsk(KB);
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // FAQ accordion, built from the same entries
+    const faq = document.getElementById("faq");
+    KB.faq.forEach((id) => { const e = byId[id]; const d = el("details"); d.append(el("summary", null, e.q), el("p", null, e.a)); faq.append(d); });
+
+    // Ask me anything else
+    const out = document.getElementById("askResult");
+    const input = document.getElementById("askInput");
+    const chips = (label, list) => {
+      const box = el("div", "ask-related"); box.append(el("p", "ask-related-h", label));
+      const row = el("div", "ask-chips");
+      list.forEach((e) => { const b = el("button", "pill-btn quiet", e.q); b.type = "button"; b.addEventListener("click", () => show(e, true)); row.append(b); });
+      box.append(row); return box;
+    };
+    const show = (e, fromChip, related = []) => {
+      out.replaceChildren();
+      const card = el("article", "ask-answer");
+      card.append(el("h3", null, e.q), el("p", null, e.a));
+      if (e.applies !== "All products") card.append(el("p", "ask-applies", "Applies to " + e.applies));
+      out.append(card);
+      const rel = (related.length ? related : ask(e.q + " " + e.kw, 5).map((r) => r.e)).filter((x) => x.id !== e.id).slice(0, 3);
+      if (rel.length) out.append(chips("Related questions", rel));
+      if (fromChip) out.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "nearest" });
+    };
+    const none = (q) => {
+      out.replaceChildren();
+      const card = el("article", "ask-answer ask-none");
+      card.append(el("h3", null, "I couldn't find that one yet"));
+      const p = el("p", null, "Our product facts don't cover “" + q + "” yet. Try asking another way, pick a question below, or ");
+      const a = el("a", null, "contact the team"); a.href = "#/contact"; p.append(a, document.createTextNode("."));
+      card.append(p); out.append(card);
+      out.append(chips("Popular questions", KB.faq.slice(0, 4).map((id) => byId[id])));
+    };
+    document.getElementById("askForm").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const q = input.value.trim(); if (!q) { input.focus(); return; }
+      const r = ask(q);
+      r.length ? show(r[0].e, false, r.slice(1).map((x) => x.e)) : none(q);
+    });
+
+    // Did you know: ease in, hold 5 s, ease out, next
+    const fact = document.getElementById("dykFact");
+    const pauseBtn = document.getElementById("dykPause");
+    const page = document.querySelector('[data-page="support"]');
+    let fi = Math.floor(Math.random() * KB.facts.length), paused = false;
+    const FADE = 600, HOLD = 5000;
+    const live = () => !paused && !document.hidden && page.classList.contains("on");
+    const enter = () => { fact.textContent = KB.facts[fi].text; requestAnimationFrame(() => requestAnimationFrame(() => fact.classList.add("in"))); setTimeout(leave, FADE + HOLD); };
+    const leave = () => {
+      if (!live()) { setTimeout(leave, 500); return; }
+      fact.classList.remove("in");
+      setTimeout(() => { fi = (fi + 1) % KB.facts.length; enter(); }, FADE);
+    };
+    enter();
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused; pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Play" : "Pause";
+    });
+    document.getElementById("dykMore").addEventListener("click", () => show(byId[KB.facts[fi].ref], true));
+  }
+
+  // ---------- Forms (front-end only for now) ----------
+  document.querySelectorAll(".js-wait, .js-form").forEach((f) => f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!f.checkValidity()) { f.reportValidity(); return; }
+    f.querySelector(".ok").classList.add("show"); f.reset();
+  }));
+
+  // ---------- else. wordmark color playground (Press page) ----------
+  {
+    const demo = document.getElementById("markDemo"), stage = document.getElementById("markStage");
+    const $ = (id) => document.getElementById(id);
+    const ins = { from: $("mFrom"), to: $("mTo"), dot: $("mDot"), bg: $("mBg") };
+    const PRESETS = [
+      ["Brand", "#4788c8", "#c6d92c", "#dde23d", "#223e98"],
+      ["Lime", "#3fae49", "#b2ff5a", "#b2ff5a", "#0b2416"],
+      ["Bricks", "#e5483b", "#f5b400", "#2f6fe0", "#10200f"],
+      ["Ice", "#2f6fe0", "#8ff3ff", "#f4f4ef", "#0d1b3d"],
+      ["White", "#ffffff", "#ffffff", "#ffffff", "#111111"],
+      ["Ink", "#10200f", "#10200f", "#e5483b", "#f4f4ef"],
+    ];
+    const pbox = document.getElementById("mPresets");
+    pbox.innerHTML = PRESETS.map(([n, a, b, d]) => `<button type="button" data-n="${n}"><svg class="else-mark" style="--else-from:${a};--else-to:${b};--else-dot:${d}" aria-hidden="true"><use href="#else-mark"/></svg>${n}</button>`).join("");
+    const apply = () => {
+      demo.style.setProperty("--else-from", ins.from.value);
+      demo.style.setProperty("--else-to", ins.to.value);
+      demo.style.setProperty("--else-dot", ins.dot.value);
+      stage.style.setProperty("--stage-bg", ins.bg.value);
+      document.getElementById("mSnippet").textContent =
+        `<svg class="else-mark" style="--else-from: ${ins.from.value}; --else-to: ${ins.to.value}; --else-dot: ${ins.dot.value}">\n  <use href="#else-mark"/>\n</svg>`;
+      pbox.querySelectorAll("button").forEach((b) => {
+        const p = PRESETS.find((x) => x[0] === b.dataset.n);
+        b.setAttribute("aria-pressed", String(p[1] === ins.from.value && p[2] === ins.to.value && p[3] === ins.dot.value && p[4] === ins.bg.value));
+      });
+    };
+    Object.values(ins).forEach((i) => i.addEventListener("input", apply));
+    pbox.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const p = PRESETS.find((x) => x[0] === b.dataset.n);
+      [ins.from.value, ins.to.value, ins.dot.value, ins.bg.value] = p.slice(1); apply();
+    });
+    apply();
+  }
+})();
+</script>
+
+<script>
+{
+  // Color list samples: one note from each instrument, using the same synth
+  // voices as the playground (copied from playground/index.html). Every
+  // instrument plays C, the note of the Grid's bottom row (bass an octave
+  // lower, as on Grid). Drums step through the kit, bottom row up, each tap.
+  let audioCtx = null;
+  const noteDecayTime = () => 0.3, sustainActive = () => false, effectIndex = 0, EFFECT_COMET = -1;
+  const floorGain = (v) => Math.max(v, 0.0001);
+  let iosUnmuted = false;
+  function unmuteIOS() {
+    if (iosUnmuted) return; iosUnmuted = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    try {
+      const a = document.createElement("audio"); a.setAttribute("x-webkit-airplay", "deny");
+      a.preload = "auto"; a.loop = true; a.playsInline = true; a.volume = 0.0001;
+      const n = 800, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+      const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+      w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+      v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, "data"); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      a.src = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+      const p = a.play(); if (p && p.catch) p.catch(() => { iosUnmuted = false; });
+    } catch (e) { iosUnmuted = false; }
+  }
+  function ensureAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== "running" && audioCtx.state !== "closed") audioCtx.resume().catch(() => {});
+    unmuteIOS();
+    return audioCtx;
+  }
+  // Blue blocks: marimba. A wooden bar rings as a strong fundamental plus
+  // a couple of much higher partials (about 4x and 10x, the tuning of a
+  // real bar) that die away almost at once - the woody "tock" of the mallet
+  // fading into a soft, round tone.
+  function playMarimbaTone(freq, gainScale = 1, delay = 0) {
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime + delay;
+    const decayTime = Math.max(0.2, noteDecayTime() * 1.2);
+    const partials = [
+      { mult: 1, gain: 0.5, decayScale: 1 },
+      { mult: 4, gain: 0.16, decayScale: 0.22 },
+      { mult: 10, gain: 0.05, decayScale: 0.08 },
+    ];
+    for (const { mult, gain: peak, decayScale } of partials) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = freq * mult;
+      const gain = ctx.createGain();
+      const dt = Math.max(0.04, decayTime * decayScale);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(floorGain(peak * gainScale), now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dt);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dt + 0.02);
+    }
+  }
+
+  // Green blocks: electric guitar. Two slightly detuned sawtooths (the
+  // chorus-y thickness of a doubled string) driven hard into a tanh
+  // waveshaper for overdrive, then a lowpass that closes as the note decays,
+  // like a plucked, distorted string losing its edge.
+  let guitarDriveCurve = null;
+  function getGuitarDriveCurve() {
+    if (!guitarDriveCurve) {
+      guitarDriveCurve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const x = (i / 255) * 2 - 1;
+        guitarDriveCurve[i] = Math.tanh(4 * x);
+      }
+    }
+    return guitarDriveCurve;
+  }
+  function playGuitarTone(freq, gainScale = 1, delay = 0) {
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime + delay;
+    const decayTime = Math.max(0.25, noteDecayTime() * 1.5);
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = getGuitarDriveCurve();
+    shaper.oversample = "2x";
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 2;
+    filter.frequency.setValueAtTime(3600, now);
+    filter.frequency.exponentialRampToValueAtTime(1100, now + decayTime);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(floorGain(0.2 * gainScale), now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
+
+    for (const cents of [-5, 5]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = freq;
+      osc.detune.value = cents;
+      const pre = ctx.createGain();
+      pre.gain.value = 0.5;
+      osc.connect(pre);
+      pre.connect(shaper);
+      osc.start(now);
+      osc.stop(now + decayTime + 0.02);
+    }
+    shaper.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+  }
+
+  // Yellow blocks: bass. Played an octave below the row's note: a pure sine
+  // sub for weight plus a sawtooth through a lowpass that snaps shut fast,
+  // giving the finger-pluck "thump" on top of the low body.
+  function playBassTone(freq, gainScale = 1, delay = 0) {
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime + delay;
+    const decayTime = Math.max(0.25, noteDecayTime() * 1.1);
+    const f = freq / 2;
+
+    const sub = ctx.createOscillator();
+    sub.type = "sine";
+    sub.frequency.value = f;
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0, now);
+    subGain.gain.linearRampToValueAtTime(floorGain(0.55 * gainScale), now + 0.008);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
+    sub.connect(subGain);
+    subGain.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + decayTime + 0.02);
+
+    const saw = ctx.createOscillator();
+    saw.type = "sawtooth";
+    saw.frequency.value = f;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 1;
+    filter.frequency.setValueAtTime(1200, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.15);
+    const sawGain = ctx.createGain();
+    sawGain.gain.setValueAtTime(0, now);
+    sawGain.gain.linearRampToValueAtTime(floorGain(0.3 * gainScale), now + 0.006);
+    sawGain.gain.exponentialRampToValueAtTime(0.0001, now + decayTime * 0.8);
+    saw.connect(filter);
+    filter.connect(sawGain);
+    sawGain.connect(ctx.destination);
+    saw.start(now);
+    saw.stop(now + decayTime + 0.02);
+  }
+
+  // Red blocks: synth lead. A detuned sawtooth + square pair (the fat,
+  // buzzy core of a classic mono lead) through a resonant lowpass that
+  // sweeps open on the attack, with a gentle 5.5Hz vibrato; while sustained
+  // (comet tail) it holds a plateau instead of decaying straight away.
+  function playSynthLeadTone(freq, gainScale = 1, delay = 0) {
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime + delay;
+    const decayTime = Math.max(0.25, noteDecayTime());
+    const sustain = sustainActive();
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 6;
+    filter.frequency.setValueAtTime(800, now);
+    filter.frequency.linearRampToValueAtTime(3800, now + 0.08);
+    filter.frequency.linearRampToValueAtTime(2200, now + decayTime);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(floorGain(0.16 * gainScale), now + 0.015);
+    if (sustain) {
+      gain.gain.setValueAtTime(floorGain(0.14 * gainScale), now + decayTime * 0.7);
+    }
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 5.5;
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.value = 8; // cents
+    lfo.connect(lfoDepth);
+
+    for (const [type, cents] of [["sawtooth", 8], ["square", -8]]) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = freq;
+      osc.detune.value = cents;
+      lfoDepth.connect(osc.detune);
+      osc.connect(filter);
+      osc.start(now);
+      osc.stop(now + decayTime + 0.02);
+    }
+    lfo.start(now);
+    lfo.stop(now + decayTime + 0.02);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+  }
+
+  // White blocks: drums. Unlike the pitched colors, the row picks a different
+  // drum sound, not a pitch (bottom row = position 1). Drums ignore the
+  // Octave knob. Sounds are synthesized from filtered noise and short pitched
+  // bodies; the note names are each drum's MIDI note on USB MIDI channel 10.
+  let drumNoiseBuffer = null;
+  function getDrumNoise(ctx) {
+    if (!drumNoiseBuffer || drumNoiseBuffer.sampleRate !== ctx.sampleRate) {
+      const n = Math.floor(ctx.sampleRate * 1.6);
+      drumNoiseBuffer = ctx.createBuffer(1, n, ctx.sampleRate);
+      const data = drumNoiseBuffer.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+    }
+    return drumNoiseBuffer;
+  }
+
+  function drumNoise(ctx, t, { type, freq, q = 1, dur, gain, attack = 0.001 }) {
+    const src = ctx.createBufferSource();
+    src.buffer = getDrumNoise(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(floorGain(gain), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(ctx.destination);
+    src.start(t, Math.random() * 0.2);
+    src.stop(t + dur + 0.02);
+  }
+
+  function drumTone(ctx, t, { type = "sine", f0, f1 = f0, sweep = 0.05, dur, gain }) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + sweep);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(floorGain(gain), t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function makeTom(f) {
+    return (ctx, t, k) => {
+      drumTone(ctx, t, { f0: f * 1.7, f1: f, sweep: 0.08, dur: 0.32, gain: 0.75 * k });
+      drumNoise(ctx, t, { type: "bandpass", freq: f * 6, q: 1, dur: 0.03, gain: 0.12 * k });
+    };
+  }
+
+  const DRUM_KIT = [
+    { name: "Kick", note: "C3", play: (ctx, t, k) => {
+      drumTone(ctx, t, { f0: 135, f1: 42, sweep: 0.1, dur: 0.4, gain: 0.95 * k });
+      drumNoise(ctx, t, { type: "bandpass", freq: 3000, q: 1, dur: 0.015, gain: 0.25 * k });
+    } },
+    { name: "Tom low", note: "D3", play: makeTom(105) },
+    { name: "Tom mid", note: "E3", play: makeTom(150) },
+    { name: "Tom high", note: "G3", play: makeTom(210) },
+    { name: "Snare", note: "A3", play: (ctx, t, k) => {
+      drumNoise(ctx, t, { type: "bandpass", freq: 2600, q: 0.7, dur: 0.2, gain: 0.55 * k });
+      drumTone(ctx, t, { type: "triangle", f0: 240, f1: 180, sweep: 0.06, dur: 0.12, gain: 0.45 * k });
+    } },
+    { name: "Rim shot", note: "C4", play: (ctx, t, k) => {
+      drumTone(ctx, t, { f0: 1700, dur: 0.04, gain: 0.35 * k });
+      drumTone(ctx, t, { type: "triangle", f0: 480, dur: 0.06, gain: 0.4 * k });
+      drumNoise(ctx, t, { type: "highpass", freq: 2500, dur: 0.02, gain: 0.3 * k });
+    } },
+    { name: "Clap", note: "D4", play: (ctx, t, k) => {
+      for (let i = 0; i < 3; i++) {
+        drumNoise(ctx, t + i * 0.011, { type: "bandpass", freq: 1200, q: 0.8, dur: 0.02, gain: 1.2 * k });
+      }
+      drumNoise(ctx, t + 0.033, { type: "bandpass", freq: 1200, q: 0.8, dur: 0.18, gain: 0.9 * k });
+    } },
+    { name: "Shaker", note: "E4", play: (ctx, t, k) => {
+      drumNoise(ctx, t, { type: "highpass", freq: 5500, dur: 0.09, gain: 0.35 * k, attack: 0.012 });
+    } },
+    { name: "Closed hi-hat", note: "G4", play: (ctx, t, k) => {
+      drumNoise(ctx, t, { type: "highpass", freq: 7500, dur: 0.05, gain: 0.4 * k });
+    } },
+    { name: "Open hi-hat", note: "A4", play: (ctx, t, k) => {
+      drumNoise(ctx, t, { type: "highpass", freq: 7500, dur: 0.4, gain: 0.34 * k });
+    } },
+    { name: "Tambourine", note: "C5", play: (ctx, t, k) => {
+      drumNoise(ctx, t, { type: "bandpass", freq: 8000, q: 1.5, dur: 0.3, gain: 0.4 * k, attack: 0.003 });
+      for (const f of [4200, 5700, 7900]) drumTone(ctx, t, { type: "square", f0: f, dur: 0.15, gain: 0.04 * k });
+    } },
+    { name: "Crash", note: "D5", play: (ctx, t, k) => {
+      drumNoise(ctx, t, { type: "highpass", freq: 3500, dur: 1.4, gain: 0.4 * k, attack: 0.002 });
+      drumNoise(ctx, t, { type: "bandpass", freq: 7000, q: 0.8, dur: 1.1, gain: 0.2 * k });
+    } },
+  ];
+
+  // position = 1-based from the bottom row (1 = Kick). Grids with fewer than
+  // 12 rows (the 8-row Grid Pico) simply use the first ROWS drums.
+  function playDrumKit(position, gainScale = 1) {
+    const ctx = ensureAudioCtx();
+    const drum = DRUM_KIT[Math.max(0, Math.min(DRUM_KIT.length - 1, position - 1))];
+    drum.play(ctx, ctx.currentTime, gainScale);
+  }
+
+
+  // Melodic rows step up the Grid's 12 rows, one semitone per tap: C (the
+  // bottom row) up to B, then back to C. Each instrument keeps its own place.
+  const C4 = 261.63, LEVEL = 0.6;
+  const VOICE = { bass: playBassTone, guitar: playGuitarTone, keys: playMarimbaTone, synth: playSynthLeadTone };
+  const rowStep = { bass: 0, guitar: 0, keys: 0, synth: 0 };
+  let drumStep = 0;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".sample-btn"); if (!b) return;
+    const v = b.dataset.sample;
+    if (v === "drums") {
+      const d = DRUM_KIT[drumStep % DRUM_KIT.length]; drumStep++;
+      const ctx = ensureAudioCtx(); d.play(ctx, ctx.currentTime, LEVEL);
+    } else if (VOICE[v]) {
+      const semis = rowStep[v] % 12; rowStep[v]++;
+      VOICE[v](C4 * Math.pow(2, semis / 12), LEVEL);
+    }
+    b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 140);
+  });
+}
+</script>
+<script>
+  // CTA rings: mark a button once a mouse has hovered it, so leaving plays the rings back out
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const b = e.target.closest(".btn.primary, .cta .btn, .product-card");
+    if (b) b.classList.add("cta-hovered");
+  });
+</script>
+</body>
+</html>
