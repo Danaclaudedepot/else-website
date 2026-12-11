@@ -1280,11 +1280,11 @@
   // whole equalizer keeps moving, with a fresh kick in each column as the playhead steps onto it.
   const heroEq = (() => {
     const cv = document.getElementById("heroEq"), g = cv.getContext("2d");
-    const COLS = 16, ROWS = 6, X0 = 315.2, P = 45.8, YB = 386, R = 14, PASS = 3;
+    const COLS = 16, ROWS = 8, X0 = 315.2, P = 45.8, YB = 386, R = 14, PASS = 3;
     const GREEN = "#7be37b", WHITE = "#f4f4ef";
     let raf = 0, firstPass = true, lastT = 0, lastCol = -1, lastNow = 0;
     const lvl = new Array(COLS).fill(0), tgt = new Array(COLS).fill(0), pk = new Array(COLS).fill(0), hold = new Array(COLS).fill(0);
-    const kick = (c) => { tgt[c] = Math.min(ROWS, 3.2 + Math.random() * 2.8); };
+    const kick = (c) => { tgt[c] = Math.min(ROWS, 4.2 + Math.random() * 3.8); };
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - (lastNow || now)) / 1000); lastNow = now;
@@ -1294,7 +1294,7 @@
       const col = Math.min(COLS - 1, Math.floor(t / PASS * COLS));
       if (col !== lastCol) {
         kick(col);
-        for (let c = 0; c < COLS; c++) if (c !== col && Math.random() < 0.35) tgt[c] = Math.max(tgt[c], 0.8 + Math.random() * 2.6);
+        for (let c = 0; c < COLS; c++) if (c !== col && Math.random() < 0.35) tgt[c] = Math.max(tgt[c], 1 + Math.random() * 3.5);
         lastCol = col;
       }
       const shown = firstPass ? col + 1 : COLS;
