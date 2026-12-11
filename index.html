@@ -459,8 +459,15 @@
     .btn.primary.cta-hovered:not(:hover):not(:focus-visible), .cta .btn.cta-hovered:not(:hover):not(:focus-visible) { animation: cta-rings-out 225ms steps(1, end) both; }
   }
   .btn.primary:focus-visible, .cta .btn:focus-visible { box-shadow: var(--rings); }
+  /* Touch (no hover): the rings play in while a finger is down and back out on release */
+  .btn.primary.cta-pressed, .cta .btn.cta-pressed { box-shadow: var(--rings); animation: cta-rings 225ms steps(1, end) both; }
+  .btn.primary.cta-released, .cta .btn.cta-released { animation: cta-rings-out 225ms steps(1, end) both; }
+  .product-card.cta-pressed .card-go { box-shadow: var(--rings); animation: cta-rings 225ms steps(1, end) both; }
+  .product-card.cta-released .card-go { animation: cta-rings-out 225ms steps(1, end) both; }
   @media (prefers-reduced-motion: reduce) {
-    .btn.primary:hover, .cta .btn:hover, .btn.primary.cta-hovered, .cta .btn.cta-hovered { animation: none !important; }
+    .btn.primary:hover, .cta .btn:hover, .btn.primary.cta-hovered, .cta .btn.cta-hovered,
+    .btn.primary.cta-pressed, .cta .btn.cta-pressed, .btn.primary.cta-released, .cta .btn.cta-released,
+    .product-card.cta-pressed .card-go, .product-card.cta-released .card-go { animation: none !important; }
   }
 
   /* Phones: every CTA sits centered on its own line */
@@ -2034,6 +2041,36 @@
     const b = e.target.closest(".btn.primary, .cta .btn, .product-card");
     if (b) b.classList.add("cta-hovered");
   });
+  // Touch: no hover, so the rings play on press. A quick tap on a link waits for the rings to finish
+  // filling (at most 225 ms) before following it, so the press is always seen.
+  const RING_MS = 225, SEL = ".btn.primary, .cta .btn, .product-card";
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    const b = e.target.closest(SEL); if (!b) return;
+    b.classList.remove("cta-released"); b.classList.add("cta-pressed"); b.dataset.pressAt = String(performance.now());
+  });
+  const release = (e) => {
+    if (e.pointerType === "mouse") return;
+    document.querySelectorAll(".cta-pressed").forEach((b) => {
+      const held = performance.now() - Number(b.dataset.pressAt || 0);
+      setTimeout(() => {
+        b.classList.remove("cta-pressed"); b.classList.add("cta-released");
+        setTimeout(() => b.classList.remove("cta-released"), RING_MS);
+      }, Math.max(0, RING_MS - held));
+    });
+  };
+  document.addEventListener("pointerup", release);
+  document.addEventListener("pointercancel", release);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(SEL); if (!b || reducedMotion || b.dataset.ringWait === "1") return;
+    const a = e.target.closest("a[href]"); if (!a || !b.classList.contains("cta-pressed")) return;
+    const wait = RING_MS - (performance.now() - Number(b.dataset.pressAt || 0));
+    if (wait <= 0) return;
+    e.preventDefault(); e.stopPropagation();
+    b.dataset.ringWait = "1";
+    setTimeout(() => { a.click(); delete b.dataset.ringWait; }, wait);
+  }, true);
 </script>
 
 <script>
