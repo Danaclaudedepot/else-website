@@ -625,7 +625,7 @@
   .how-cap p { font-size: clamp(19px, 1.9vw, 26px); font-weight: 600; line-height: 1.35; margin: 0; max-width: 24em; transition: opacity .35s ease; }
   .how-cap p.out { opacity: 0; }
   .how-media { grid-area: media; position: relative; aspect-ratio: 16 / 10; }
-  .how-media video, .how-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transition: opacity .35s ease; }
+  .how-media video, .how-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; }   /* hard cut: each clip starts on the frame the last one ended on, and fading two transparent clips over each other shows both */
   .how-media .on { opacity: 1; }
   .how-pending { position: absolute; inset: 6% 4%; display: grid; place-items: center; border: 1.5px dashed rgba(255,255,255,0.18); color: var(--mute); font-size: 14px; text-align: center; opacity: 0; transition: opacity .35s ease; }
   .how-pending.on { opacity: 1; }
@@ -2126,9 +2126,9 @@
     if (el && el.tagName === "VIDEO") el.pause();
     if (timer) { holdLeft = Math.max(0, holdLeft - (Date.now() - holdStart)); clearHold(); }
   }
-  // No blink between steps: the outgoing clip stays fully visible underneath (holding its last frame)
-  // while the incoming one fades in on top, and the incoming one only starts to show once it has a
-  // decoded frame. The old layer is hidden after the fade, when it can no longer be seen.
+  // Step changes are a straight cut on a matching frame: the outgoing clip holds its last frame until the
+  // incoming one has a decoded first frame, then the two swap in the same paint, so there is no blink
+  // and no moment where both transparent clips show at once.
   let zTop = 1, swapToken = 0;
   function go(i) {
     const prev = cur >= 0 ? layers[cur] : null;
@@ -2141,7 +2141,16 @@
       if (token !== swapToken) return;
       el.style.zIndex = String(++zTop);
       el.classList.add("on");
-      if (prev && prev !== el) setTimeout(() => { if (layers[cur] !== prev) prev.classList.remove("on"); }, 400);
+      if (prev && prev !== el) {
+        // Hide the old clip only once the new one has actually painted a frame (they match, so the brief
+        // overlap is invisible); hiding it any sooner flashes an empty frame.
+        const drop = () => { if (layers[cur] !== prev) prev.classList.remove("on"); };
+        if (el.tagName === "VIDEO" && el.requestVideoFrameCallback) {
+          el.requestVideoFrameCallback(() => requestAnimationFrame(drop));
+          setTimeout(drop, 600);                       // safety net if no frame is reported
+        } else if (el.tagName === "VIDEO") setTimeout(drop, 150);
+        else drop();
+      }
     };
     if (el.tagName === "VIDEO" && el.readyState < 2) {
       let done = false;
