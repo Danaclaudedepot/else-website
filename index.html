@@ -647,6 +647,19 @@
     .how-dots { justify-content: center; padding-top: 12px; gap: 7px; }
     .how-dot { width: 10px; height: 10px; } .how-dot[aria-current="step"] { width: 28px; } .how-pp { width: 26px; height: 26px; margin-left: 4px; } .how-mute { margin-left: 0; margin-right: 4px; }
   }
+
+  /* "Pick your play grid": per-product crop of the card renders (no re-render), in true relative scale.
+     Grid fills the frame, centred; Grid Pico sits smaller in the middle; Grid Ultra shares Grid's scale,
+     its control end where Grid's is, and runs off the top left. Point p maps to translate + scale * p. */
+  .product-card .shot.shot-photo[data-p] { overflow: hidden; background: linear-gradient(#fbfbfb, #f6f6f4); }
+  .product-card .shot.shot-photo[data-p] > .card-photo { transform-origin: 0 0; }
+  .product-card .shot.shot-photo[data-p="grid"] > .card-photo { transform: translate(-8.74%, -17.58%) scale(1.188); }
+  .product-card .shot.shot-photo[data-p="grid-ultra"] > .card-photo { transform: translate(-46.55%, -51.03%) scale(1.617); }
+  .product-card .shot.shot-photo[data-p="grid-pico"] > .card-photo {
+    transform: translate(5.6%, -3.9%) scale(0.894);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-composite: intersect;
+  }
 </style>
 </head>
 <body>
@@ -1067,7 +1080,7 @@
     }
     return `<div class="dotgrid" style="grid-template-columns:repeat(${cols},${size}px);gap:${Math.max(2, Math.round(size / 3))}px">${cells.join("")}</div>`;
   };
-  const card = (p) => `<a class="card product-card" href="#/products/${p.id}"><div class="shot shot-photo"><img class="card-photo card-still" src="img/${p.id}-card.webp" width="1200" height="900" alt="" aria-hidden="true" decoding="async"><video class="card-photo card-film" muted loop playsinline preload="none" poster="img/${p.id}-card.webp" width="1200" height="900" aria-label="${p.name}, three-quarter view, with building bricks on its Card"><source src="img/${p.id}-card.mp4" type="video/mp4"></video></div><h3>${p.name}</h3><p>${p.blurb}</p><div class="card-foot"><div class="price">${p.price}</div><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a>`;
+  const card = (p) => `<a class="card product-card" href="#/products/${p.id}"><div class="shot shot-photo" data-p="${p.id}"><img class="card-photo card-still" src="img/${p.id}-card.webp" width="1200" height="900" alt="" aria-hidden="true" decoding="async"><video class="card-photo card-film" muted loop playsinline preload="none" poster="img/${p.id}-card.webp" width="1200" height="900" aria-label="${p.name}, three-quarter view, with building bricks on its Card"><source src="img/${p.id}-card.mp4" type="video/mp4"></video></div><h3>${p.name}</h3><p>${p.blurb}</p><div class="card-foot"><div class="price">${p.price}</div><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a>`;
   document.getElementById("homeProducts").innerHTML = PRODUCTS.map(card).join("");
   document.getElementById("productList").innerHTML = PRODUCTS.map(card).join("");
   // Product card films: a 40 s loop where every 10 s one brick lifts, travels and sets down on a new stud.
