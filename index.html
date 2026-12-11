@@ -584,6 +584,8 @@
 
   /* Hero film: feather the frame edges into the page so no seam shows if a browser renders the video's dark green a shade off */
   #heroE, #heroLoop { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #heroEq { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #heroEq[hidden] { display: none; }
   .hero-tap { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); z-index: 2; border: 0; border-radius: 999px; padding: 12px 22px;
     background: var(--accent, #b2ff5a); color: #0b2416; font: 700 16px/1 "Helvetica Neue", Arial, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
   .hero-tap[hidden] { display: none; }
@@ -708,6 +710,7 @@
           <source src="img/hero-loop.mp4" type="video/mp4">
           <source src="img/hero-loop.webm" type="video/webm">
         </video>
+        <canvas id="heroEq" width="1600" height="1000" aria-hidden="true" hidden></canvas>
         <video id="heroE" muted playsinline preload="auto" poster="img/hero-e-start.webp" width="1600" height="1000" aria-label="Grid seen from above powers on: its lights draw a lowercase e, then fade">
           <source src="img/hero-e.mp4" type="video/mp4">
           <source src="img/hero-e.webm" type="video/webm">
@@ -1272,7 +1275,51 @@
     try { heroLoop.currentTime = 0; } catch (e) {}
     const p = heroLoop.play(); if (p && p.catch) p.catch(() => { heroLoop.hidden = true; });
   });
-  const heroLoopStop = () => { heroLoop.pause(); heroLoop.hidden = true; };
+  // Equalizer above the Grid: 16 columns of dots, each over its Grid column (in the film's 1600 × 1000
+  // frame). On the playhead's first pass each column appears as the playhead reaches it; after that the
+  // whole equalizer keeps moving, with a fresh kick in each column as the playhead steps onto it.
+  const heroEq = (() => {
+    const cv = document.getElementById("heroEq"), g = cv.getContext("2d");
+    const COLS = 16, ROWS = 6, X0 = 315.2, P = 45.8, YB = 386, R = 14, PASS = 3;
+    const GREEN = "#7be37b", WHITE = "#f4f4ef";
+    let raf = 0, firstPass = true, lastT = 0, lastCol = -1, lastNow = 0;
+    const lvl = new Array(COLS).fill(0), tgt = new Array(COLS).fill(0), pk = new Array(COLS).fill(0), hold = new Array(COLS).fill(0);
+    const kick = (c) => { tgt[c] = Math.min(ROWS, 3.2 + Math.random() * 2.8); };
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - (lastNow || now)) / 1000); lastNow = now;
+      const t = heroLoop.currentTime || 0;
+      if (t + 0.5 < lastT) firstPass = false;          // the loop wrapped: everything is revealed from now on
+      lastT = t;
+      const col = Math.min(COLS - 1, Math.floor(t / PASS * COLS));
+      if (col !== lastCol) {
+        kick(col);
+        for (let c = 0; c < COLS; c++) if (c !== col && Math.random() < 0.35) tgt[c] = Math.max(tgt[c], 0.8 + Math.random() * 2.6);
+        lastCol = col;
+      }
+      const shown = firstPass ? col + 1 : COLS;
+      g.clearRect(0, 0, cv.width, cv.height);
+      for (let c = 0; c < COLS; c++) {
+        tgt[c] = Math.max(0.6, tgt[c] - dt * 3.2);                // fall back between kicks
+        lvl[c] += (tgt[c] - lvl[c]) * Math.min(1, dt * 14);
+        if (lvl[c] >= pk[c]) { pk[c] = lvl[c]; hold[c] = 0.35; }
+        else if ((hold[c] -= dt) <= 0) pk[c] = Math.max(lvl[c], pk[c] - dt * 4);
+        if (c >= shown) continue;
+        const x = X0 + P * c, n = Math.max(1, Math.round(lvl[c]));
+        g.fillStyle = GREEN;
+        for (let r = 0; r < n; r++) { g.beginPath(); g.arc(x, YB - r * P, R, 0, Math.PI * 2); g.fill(); }
+        const pr = Math.min(ROWS - 1, Math.ceil(pk[c]) - 1);
+        if (pr >= n) { g.fillStyle = WHITE; g.beginPath(); g.arc(x, YB - pr * P, R, 0, Math.PI * 2); g.fill(); }
+      }
+    };
+    return {
+      start() { cancelAnimationFrame(raf); firstPass = true; lastT = 0; lastCol = -1; lastNow = 0; lvl.fill(0); tgt.fill(0); pk.fill(0); cv.hidden = false; raf = requestAnimationFrame(frame); },
+      stop() { cancelAnimationFrame(raf); raf = 0; g.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; },
+      pause() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  })();
+  heroLoop.addEventListener("playing", () => { if (!heroLoop.hidden) heroEq.start(); }, { once: false });
+  const heroLoopStop = () => { heroLoop.pause(); heroLoop.hidden = true; heroEq.stop(); };
   // If the browser refuses to play (e.g. iPhone Low Power Mode), show the finished pattern instead of an empty Grid.
   // Some viewers (the Claude app, other in-app browsers, iPhone Low Power Mode) refuse to start any
   // video until the visitor taps. Then the hero offers a "Tap to power on" button: the tap plays the
@@ -1470,7 +1517,7 @@
     if (name === "radio") load("rd");
     current = name;
     pages.forEach((p) => p.classList.toggle("on", p.dataset.page === name));
-    if (name === "home") playHero(); else { heroFilm.pause(); heroE.pause(); heroLoop.pause(); heroPill.hidden = true; }
+    if (name === "home") playHero(); else { heroFilm.pause(); heroE.pause(); heroLoop.pause(); heroEq.pause(); heroPill.hidden = true; }
     // How it works clips play only while their page is showing (and only the ones in view).
     if (window.howPage) window.howPage(name === "how-it-works");
     const top = name === "product" ? "products" : ["setup", "guide", "shipping", "warranty"].includes(name) ? "support" : ["press", "careers"].includes(name) ? "about" : name;
