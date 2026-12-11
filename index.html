@@ -2060,13 +2060,29 @@
     if (el && el.tagName === "VIDEO") el.pause();
     if (timer) { holdLeft = Math.max(0, holdLeft - (Date.now() - holdStart)); clearHold(); }
   }
+  // No blink between steps: the outgoing clip stays fully visible underneath (holding its last frame)
+  // while the incoming one fades in on top, and the incoming one only starts to show once it has a
+  // decoded frame. The old layer is hidden after the fade, when it can no longer be seen.
+  let zTop = 1, swapToken = 0;
   function go(i) {
-    if (cur >= 0) { halt(); layers[cur].classList.remove("on"); }
+    const prev = cur >= 0 ? layers[cur] : null;
+    if (prev) halt();
     cur = i; holdLeft = HOLD;
-    const el = layers[i];
+    const el = layers[i], token = ++swapToken;
     load(el); load(layers[i + 1]);                       // warm up the next clip too
     if (el.tagName === "VIDEO") { try { el.currentTime = 0; } catch (e) {} }
-    el.classList.add("on");
+    const show = () => {
+      if (token !== swapToken) return;
+      el.style.zIndex = String(++zTop);
+      el.classList.add("on");
+      if (prev && prev !== el) setTimeout(() => { if (layers[cur] !== prev) prev.classList.remove("on"); }, 400);
+    };
+    if (el.tagName === "VIDEO" && el.readyState < 2) {
+      let done = false;
+      const ready = () => { if (!done) { done = true; show(); } };
+      el.addEventListener("loadeddata", ready, { once: true });
+      setTimeout(ready, 800);                            // don't wait forever on a slow network
+    } else show();
     dots.forEach((d, k) => k === i ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current"));
     if (!cap.textContent) cap.textContent = STEPS[i].text;
     else { cap.classList.add("out"); setTimeout(() => { cap.textContent = STEPS[cur].text; cap.classList.remove("out"); }, 200); }
