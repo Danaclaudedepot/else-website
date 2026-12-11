@@ -627,12 +627,16 @@
   .how-media .on { opacity: 1; }
   .how-pending { position: absolute; inset: 6% 4%; display: grid; place-items: center; border: 1.5px dashed rgba(255,255,255,0.18); color: var(--mute); font-size: 14px; text-align: center; opacity: 0; transition: opacity .35s ease; }
   .how-pending.on { opacity: 1; }
-  .how-dots { grid-area: dots; align-self: end; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 28px; }
-  .how-dot { width: 15px; height: 15px; padding: 0; border: 0; border-radius: 99px; background: #7cb342; cursor: pointer; transition: width .35s ease, background-color .35s ease; }
+  .how-dots { grid-area: dots; align-self: end; display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; padding-top: 28px; }
+  .how-dot { flex: none; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 99px; background: #7cb342; cursor: pointer; transition: width .35s ease, background-color .35s ease; }
   .how-dot:hover { background: #9ccc65; }
-  .how-dot[aria-current="step"] { width: 46px; background: #f3f08a; }
-  .how-pp { margin-left: 6px; width: 30px; height: 30px; padding: 0; border: 1.5px solid rgba(244,246,241,0.35); border-radius: 50%; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .how-dot[aria-current="step"] { width: 36px; background: #f3f08a; }
+  .how-pp { flex: none; margin-left: 6px; width: 30px; height: 30px; padding: 0; border: 1.5px solid rgba(244,246,241,0.35); border-radius: 50%; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
   .how-pp:hover { border-color: var(--ink); }
+  .how-mute { margin-right: 6px; margin-left: 0; }
+  .how-mute .i-on { display: none; }
+  .how-mute.is-on .i-on { display: block; }
+  .how-mute.is-on .i-off { display: none; }
   .how-pp .i-play { display: none; margin-left: 2px; }
   .how-pp.is-paused .i-play { display: block; }
   .how-pp.is-paused .i-pause { display: none; }
@@ -641,7 +645,7 @@
     .how-cap { padding-top: 18px; min-height: 5.6em; text-align: center; }
     .how-cap p { font-size: 18px; margin: 0 auto; }
     .how-dots { justify-content: center; padding-top: 12px; gap: 7px; }
-    .how-dot { width: 10px; height: 10px; } .how-dot[aria-current="step"] { width: 28px; } .how-pp { width: 26px; height: 26px; margin-left: 4px; }
+    .how-dot { width: 10px; height: 10px; } .how-dot[aria-current="step"] { width: 28px; } .how-pp { width: 26px; height: 26px; margin-left: 4px; } .how-mute { margin-left: 0; margin-right: 4px; }
   }
 </style>
 </head>
@@ -1986,7 +1990,7 @@
     let el;
     if (st.clip && !reduced) {
       el = document.createElement("video");
-      el.muted = true; el.playsInline = true; el.preload = "none";
+      el.muted = true; el.playsInline = true; el.preload = "none";   // sound follows the mute toggle
       el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true");
       el.poster = "img/how/hiw-" + st.clip + "-poster.webp"; el.width = 1600; el.height = 1000;
       el.dataset.src = "img/how/hiw-" + st.clip + (safari ? "-hevc.mov" : ".webm");
@@ -2001,6 +2005,18 @@
     return el;
   });
   const load = (el) => { if (el && el.dataset.src && !el.getAttribute("src")) { el.src = el.dataset.src; if (el.tagName === "VIDEO") el.preload = "auto"; } };
+  // Sound: clips start muted (browsers only autoplay muted video). This toggle turns sound on for every clip.
+  let soundOn = false;
+  const mute = document.createElement("button");
+  mute.type = "button"; mute.className = "how-pp how-mute"; mute.setAttribute("aria-label", "Turn sound on");
+  mute.innerHTML = '<svg class="i-off" width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5h3l4-4v12L4 9H1z" fill="currentColor"/><path d="M11 4.5l4 5M15 4.5l-4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-on" width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5h3l4-4v12L4 9H1z" fill="currentColor"/><path d="M10.5 4.2a4 4 0 0 1 0 5.6M12.6 2.3a6.8 6.8 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  dotsEl.appendChild(mute);
+  mute.addEventListener("click", () => {
+    soundOn = !soundOn;
+    mute.classList.toggle("is-on", soundOn);
+    mute.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+    layers.forEach((el) => { if (el.tagName === "VIDEO") el.muted = !soundOn; });
+  });
   const dots = STEPS.map((st, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "how-dot";
