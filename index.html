@@ -583,12 +583,12 @@
   .steps .card p { font-size: clamp(18px, 2vw, 21px); line-height: 1.4; min-height: 48px; }
 
   /* Hero film: feather the frame edges into the page so no seam shows if a browser renders the video's dark green a shade off */
-  #heroE { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #heroE, #heroLoop { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-tap { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); z-index: 2; border: 0; border-radius: 999px; padding: 12px 22px;
     background: var(--accent, #b2ff5a); color: #0b2416; font: 700 16px/1 "Helvetica Neue", Arial, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
   .hero-tap[hidden] { display: none; }
   .hero-film video[hidden] { display: none; }   /* the rule above sets display:block, which would otherwise keep a hidden film on screen */
-  #heroFilm, #heroE { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+  #heroFilm, #heroE, #heroLoop { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
     -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%); mask-composite: intersect; }
 
   /* PDP thumbnails: square corners like the main image */
@@ -703,6 +703,10 @@
         <video id="heroFilm" muted playsinline preload="auto" poster="img/hero-drop-start.webp" width="1600" height="1000" aria-label="The camera tilts down to Grid, then building bricks drop one by one, left to right, into a pattern that plays a reggaeton beat">
           <source src="img/hero-drop.mp4" type="video/mp4">
           <source src="img/hero-drop.webm" type="video/webm">
+        </video>
+        <video id="heroLoop" muted loop playsinline preload="none" poster="img/hero-drop-poster.webp" width="1600" height="1000" hidden aria-label="Grid's playhead light sweeps across the columns again and again, playing the brick pattern">
+          <source src="img/hero-loop.mp4" type="video/mp4">
+          <source src="img/hero-loop.webm" type="video/webm">
         </video>
         <video id="heroE" muted playsinline preload="auto" poster="img/hero-e-start.webp" width="1600" height="1000" aria-label="Grid seen from above powers on: its lights draw a lowercase e, then fade">
           <source src="img/hero-e.mp4" type="video/mp4">
@@ -1258,6 +1262,17 @@
     const p = heroFilm.play(); if (p && p.catch) p.catch((err) => { heroDropBlocked = true; heroBlocked(err); });
   };
   heroE.addEventListener("ended", () => { if (heroWantDrop) startDrop(); });
+  // Once the drop has landed in the low view, the LED playhead sweeps the columns on a loop
+  // (a 4 s film whose frames match the drop's last frame apart from the lit column).
+  const heroLoop = document.getElementById("heroLoop");
+  heroFilm.addEventListener("play", () => { if (heroLoop.preload !== "auto") { heroLoop.preload = "auto"; try { heroLoop.load(); } catch (e) {} } });
+  heroFilm.addEventListener("ended", () => {
+    if (current !== "home" || heroCalm.matches) return;
+    heroLoop.hidden = false;
+    try { heroLoop.currentTime = 0; } catch (e) {}
+    const p = heroLoop.play(); if (p && p.catch) p.catch(() => { heroLoop.hidden = true; });
+  });
+  const heroLoopStop = () => { heroLoop.pause(); heroLoop.hidden = true; };
   // If the browser refuses to play (e.g. iPhone Low Power Mode), show the finished pattern instead of an empty Grid.
   // Some viewers (the Claude app, other in-app browsers, iPhone Low Power Mode) refuse to start any
   // video until the visitor taps. Then the hero offers a "Tap to power on" button: the tap plays the
@@ -1315,12 +1330,14 @@
   const heroToEnd = () => { try { if (heroFilm.duration) heroFilm.currentTime = heroFilm.duration - 0.05; } catch (e) {} };
   const playHero = () => {
     if (heroCalm.matches) {
+      heroLoopStop();
       heroE.pause(); heroE.hidden = true;
       heroFilm.pause();
       if (heroFilm.readyState >= 1) heroToEnd(); else heroFilm.addEventListener("loadedmetadata", heroToEnd, { once: true });
       return;
     }
     // Play the "e" now; hold the drop on its first frame until the visitor first scrolls.
+    heroLoopStop();
     heroFilm.pause();
     try { heroFilm.currentTime = 0; } catch (e) {}
     heroWantDrop = false; heroDropBlocked = false; heroPill.hidden = true;
@@ -1453,7 +1470,7 @@
     if (name === "radio") load("rd");
     current = name;
     pages.forEach((p) => p.classList.toggle("on", p.dataset.page === name));
-    if (name === "home") playHero(); else { heroFilm.pause(); heroE.pause(); heroPill.hidden = true; }
+    if (name === "home") playHero(); else { heroFilm.pause(); heroE.pause(); heroLoop.pause(); heroPill.hidden = true; }
     // How it works clips play only while their page is showing (and only the ones in view).
     if (window.howPage) window.howPage(name === "how-it-works");
     const top = name === "product" ? "products" : ["setup", "guide", "shipping", "warranty"].includes(name) ? "support" : ["press", "careers"].includes(name) ? "about" : name;
