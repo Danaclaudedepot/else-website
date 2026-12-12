@@ -629,7 +629,7 @@
   .how-stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "text media" "dots media"; grid-template-rows: 1fr auto;
     column-gap: clamp(32px, 5vw, 72px); padding: clamp(36px, 6vw, 84px) 0 clamp(28px, 4vw, 48px) clamp(0px, 3.5vw, 56px); }
   .how-cap { grid-area: text; align-self: start; padding-top: clamp(8px, 4vw, 56px); min-height: 7.5em; }
-  .how-cap p { font-size: clamp(19px, 1.9vw, 26px); font-weight: 600; line-height: 1.35; margin: 0; max-width: 24em; transition: opacity .35s ease; }
+  .how-cap p { font-size: clamp(19px, 1.9vw, 26px); font-weight: 600; line-height: 1.35; margin: 0; white-space: pre-line; max-width: 24em; transition: opacity .35s ease; }
   .how-cap p.out { opacity: 0; }
   .how-media { grid-area: media; position: relative; aspect-ratio: 16 / 10; }
   .how-media video, .how-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; }   /* hard cut: each clip starts on the frame the last one ended on, and fading two transparent clips over each other shows both */
@@ -2089,7 +2089,7 @@
     { clip: "07", text: "Save what you have made by removing a Card and placing a new one." },
     { clip: "07b", text: "Instructional Cards give hints for how to get the music flowing. Just match bricks to the printed colors." },
     { clip: "08", text: "Get inspiration from the library of built-in examples." },
-    { clip: "10", text: "If you want to keep creating without bothering others, plug in headphones here. The same port can be used to plug in an external speaker if you want more sound." },
+    { clip: "10", text: "Plug in headphones for some privacy.\nOr an external speaker for more sound." },
     { clip: "11", text: "Connect Grid to a laptop or mobile device via USB-C to continue your work in GarageBand or Ableton." },
     { clip: "12", text: "Bring two Grids together and they will automatically merge into one layered surface with synced timing and effects. Join up to four the same way." },
     { clip: "13", text: "Double tap the wide button and joined Grids will play back end to end, like a music train." },
