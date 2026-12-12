@@ -371,6 +371,12 @@
   .family-shot img { width: 100%; height: auto; display: block; }
   .extra-shot { background: #f7f7f6; aspect-ratio: 4 / 3; margin: -4px 0 14px; overflow: hidden; border-radius: 0; }
   .extra-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .extra-shot.lav { background: #c4b3eb; } /* Card pack renders sit on lavender */
+  .extra-shot.soon { display: grid; place-items: center; }
+  .extra-shot.soon .chip { background: #1f3a2a; color: #b2ff5a; }
+  /* every Extras card: image, title, text, then price pinned to the bottom so prices line up */
+  .extras-grid > .card { display: flex; flex-direction: column; }
+  .extras-grid > .card > .price { margin-top: auto; padding-top: 12px; }
 
   /* In-page full screen for the radio and playground */
   .fs-toggle { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--mute); background: none; border: 0; padding: 6px 2px; cursor: pointer; border-radius: 99px; }
@@ -803,20 +809,14 @@
   <section class="band"><div class="wrap">
     <div class="eyebrow">Accessories</div>
     <h2>Extras</h2>
-    <div class="card pack-feature" style="margin-top:24px">
-      <div class="pack-shot"><img src="img/card-pack-v4.webp" alt="Six blank Cards seen from above in a tight stack, each one 2 mm up and over from the one in front, on a lavender background" width="1400" height="962" loading="lazy"></div>
-      <div><h3>Card 6-Pack</h3><p>Six blank 12 × 16 Cards for the Grid or Grid Ultra you already own, an even three pairs for Grid Ultra. More Cards, more room to sketch.</p><div class="price">$9.99</div></div>
-    </div>
-    <div class="card pack-feature" style="margin-top:20px">
-      <div class="pack-shot"><img src="img/card-variety-pack-v4.webp" alt="A tight stack of Cards seen from above on a lavender background; the front one is a Pattern Card with white, yellow, blue and red printed marks around some of its holes" width="1400" height="962" loading="lazy"></div>
-      <div><h3>Instructional Card Variety Pack</h3><p>A mix of 12 × 16 Pattern Cards for Grid or Grid Ultra, each printed with colored marks that show which brick goes in which hole. Match the bricks to the marks to get the music flowing, then make it your own.</p><div class="price">$9.99</div></div>
-    </div>
-    <div class="grid extras-grid" style="margin-top:20px">
+    <div class="grid extras-grid" style="margin-top:24px">
+      <div class="card"><div class="extra-shot lav"><img src="img/card-pack-v4.webp" alt="Six blank Cards seen from above in a tight stack, each one 2 mm up and over from the one in front, on a lavender background" width="1400" height="962" loading="lazy"></div><h3>Card 6-Pack</h3><p>Six blank 12 × 16 Cards for the Grid or Grid Ultra you already own, an even three pairs for Grid Ultra. More Cards, more room to sketch.</p><div class="price">$9.99</div></div>
+      <div class="card"><div class="extra-shot lav"><img src="img/card-variety-pack-v4.webp" alt="A tight stack of Cards seen from above on a lavender background; the front one is a Pattern Card with white, yellow, blue and red printed marks around some of its holes" width="1400" height="962" loading="lazy"></div><h3>Instructional Card Variety Pack</h3><p>A mix of 12 × 16 Pattern Cards for Grid or Grid Ultra, each printed with colored marks that show which brick goes in which hole. Match the bricks to the marks to get the music flowing, then make it your own.</p><div class="price">$9.99</div></div>
       <div class="card"><div class="extra-shot"><img src="img/cable-kit.webp" alt="Yellow USB-C charging cable coiled around a yellow wall adapter, beside a coiled yellow 3.5mm audio cable" width="1200" height="900" loading="lazy"></div><h3>Cable Kit</h3><p>A USB-C charging cable, a wall adapter and a 3.5mm audio cable for plugging into a speaker or stereo.</p><div class="price">$24.99</div></div>
       <div class="card"><div class="extra-shot"><img src="img/starter-brick-pack.webp" alt="192 building bricks seen from above in a 16 by 12 grid, white, yellow, green, blue and red in random order" width="1200" height="900" loading="lazy"></div><h3>Starter Brick Pack</h3><p>192 varied color Lego compatible bricks, enough to fill a full 12 × 16 Card.</p><div class="price">$19.99</div></div>
       <div class="card"><div class="extra-shot"><img src="img/tracks-headphones.webp" alt="Tracks Headphones, white over-ear headphones with a split metal headband" width="1200" height="900" loading="lazy"></div><h3>Tracks Headphones</h3><p>Follow your curiosity without disturbing others.</p><div class="price">$60.00</div></div>
       <div class="card"><div class="extra-shot"><img src="img/merch.webp" alt="Black T-shirt seen from the back, with the green else. line wordmark and orange square across the shoulders" width="1200" height="900" loading="lazy"></div><h3>Merch</h3><p>Black tee with the else. line mark across the back.</p><div class="price">$24.99</div></div>
-      <div class="card"><span class="chip">Coming soon</span><h3 style="margin-top:12px">Carry Case</h3><p>Holds your Grid with a pattern still on it, so the beat survives the trip.</p></div>
+      <div class="card"><div class="extra-shot soon"><span class="chip">Coming soon</span></div><h3>Carry Case</h3><p>Holds your Grid with a pattern still on it, so the beat survives the trip.</p></div>
     </div>
   </div></section>
 </div>
