@@ -683,6 +683,13 @@
   }
   /* Loose bricks on the floor around each product (transparent layer rendered to the same camera and crop) */
   .product-card .shot.shot-photo > .card-bricks { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1; }
+  /* Dec 12, 2026 (Dana): every call-to-action button sits centered on the page. Rows of
+     buttons center as a group; a lone button centers itself. Header and form buttons stay put. */
+  .page .row:has(> .btn) { justify-content: center; }
+  .page :not(.row):not(.hero-cta):not(.head-end):not(form) > a.btn.primary { display: flex; width: fit-content; min-width: 211px; margin-left: auto; margin-right: auto; }
+  .how-try { margin-left: auto; margin-right: auto; }
+  .hero .wrap > .hero-cta { grid-column: 1 / -1; margin-top: -60px; }
+  @media (max-width: 900px) { .hero .wrap > .hero-cta { margin-top: -12px; } }
 </style>
 </head>
 <body>
@@ -735,8 +742,8 @@
           <source src="img/hero-e.webm" type="video/webm">
         </video>
       </div>
-      <div class="hero-cta"><a class="btn primary" href="#/playground">Try it now</a></div>
       </div>
+      <div class="hero-cta"><a class="btn primary" href="#/playground">Try it now</a></div>
     </div>
   </section>
 
