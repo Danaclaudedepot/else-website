@@ -1304,6 +1304,23 @@
     const GREEN = "#7be37b", WHITE = "#f4f4ef";
     let raf = 0, firstPass = true, lastT = 0, lastCol = -1, lastNow = 0;
     const lvl = new Array(COLS).fill(0), tgt = new Array(COLS).fill(0), pk = new Array(COLS).fill(0), hold = new Array(COLS).fill(0);
+    // Playhead column glows like a lit LED: brighter dots, a bloom halo and a hot core. `heat` is 1 under the
+    // playhead and fades over ~0.2 s after it moves on, so the light trails off like a real LED instead of snapping.
+    const heat = new Array(COLS).fill(0);
+    const G_RGB = [123, 227, 123], G_HOT = [205, 255, 165], W_RGB = [244, 244, 239], W_HOT = [255, 255, 255];
+    const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+    const led = (x, y, base, hot, glow, h) => {
+      if (h > 0.01) { g.shadowColor = glow; g.shadowBlur = 26 * h; }
+      g.fillStyle = h > 0.01 ? mix(base, hot, h) : `rgb(${base.join(",")})`;
+      g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+      if (h > 0.01) {
+        g.fill();                                              // second pass doubles the glow
+        g.shadowBlur = 0;
+        const core = g.createRadialGradient(x, y, 0, x, y, R);
+        core.addColorStop(0, `rgba(255,255,255,${0.85 * h})`); core.addColorStop(0.55, `rgba(255,255,255,${0.25 * h})`); core.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = core; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+      }
+    };
     const kick = (c) => { tgt[c] = Math.min(ROWS, 4.2 + Math.random() * 3.8); };
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
@@ -1324,16 +1341,27 @@
         lvl[c] += (tgt[c] - lvl[c]) * Math.min(1, dt * 14);
         if (lvl[c] >= pk[c]) { pk[c] = lvl[c]; hold[c] = 0.35; }
         else if ((hold[c] -= dt) <= 0) pk[c] = Math.max(lvl[c], pk[c] - dt * 4);
+        heat[c] = c === col ? 1 : Math.max(0, heat[c] - dt * 5);
         if (c >= shown) continue;
-        const x = X0 + P * c, n = Math.max(1, Math.round(lvl[c]));
-        g.fillStyle = GREEN;
-        for (let r = 0; r < n; r++) { g.beginPath(); g.arc(x, YB - r * P, R, 0, Math.PI * 2); g.fill(); }
+        const x = X0 + P * c, n = Math.max(1, Math.round(lvl[c])), h = heat[c];
         const pr = Math.min(ROWS - 1, Math.ceil(pk[c]) - 1);
-        if (pr >= n) { g.fillStyle = WHITE; g.beginPath(); g.arc(x, YB - pr * P, R, 0, Math.PI * 2); g.fill(); }
+        if (h > 0.01) {                                            // soft vertical bloom behind the lit column
+          // One round halo per lit dot, centered on it, drawn as a full circle (no rectangles, nothing to clip).
+          const halo = (y, rgb) => {
+            const hr = R * 2.6, gr = g.createRadialGradient(x, y, R * 0.6, x, y, hr);
+            gr.addColorStop(0, `rgba(${rgb},${0.32 * h})`); gr.addColorStop(0.45, `rgba(${rgb},${0.12 * h})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+            g.fillStyle = gr; g.beginPath(); g.arc(x, y, hr, 0, Math.PI * 2); g.fill();
+          };
+          for (let r = 0; r < n; r++) halo(YB - r * P, "170,255,120");
+          if (pr >= n) halo(YB - pr * P, "255,255,240");
+        }
+        for (let r = 0; r < n; r++) led(x, YB - r * P, G_RGB, G_HOT, "rgba(170,255,120,0.95)", h);
+        if (pr >= n) led(x, YB - pr * P, W_RGB, W_HOT, "rgba(255,255,240,0.95)", h);
+        g.shadowBlur = 0;
       }
     };
     return {
-      start() { cancelAnimationFrame(raf); firstPass = true; lastT = 0; lastCol = -1; lastNow = 0; lvl.fill(0); tgt.fill(0); pk.fill(0); cv.hidden = false; raf = requestAnimationFrame(frame); },
+      start() { cancelAnimationFrame(raf); firstPass = true; lastT = 0; lastCol = -1; lastNow = 0; lvl.fill(0); tgt.fill(0); pk.fill(0); heat.fill(0); cv.hidden = false; raf = requestAnimationFrame(frame); },
       stop() { cancelAnimationFrame(raf); raf = 0; g.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; },
       pause() { cancelAnimationFrame(raf); raf = 0; },
     };
