@@ -220,7 +220,7 @@
   .pack-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pack-shot { background: #fff; }
   .pack-feature .pack-shot img { object-fit: contain; }
-  .pack-feature .pack-shot { background: #858643; } /* lavender, matches the renders (Dec 12) */
+  .pack-feature .pack-shot { background: #b6b75c; } /* lavender, matches the renders (Dec 12) */
   @media (max-width: 700px) { .pack-feature { grid-template-columns: 1fr; gap: 20px; } }
   .extras-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
   @media (max-width: 1100px) { .extras-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
@@ -349,29 +349,29 @@
   .product-card .shot .card-shot { height: auto; max-width: none; }
 
   /* Product renders (Blender, light studio background) */
-  .product-card .shot.shot-photo { background: #858643; padding: 0; place-items: stretch; aspect-ratio: 16 / 10; }
+  .product-card .shot.shot-photo { background: #b6b75c; padding: 0; place-items: stretch; aspect-ratio: 16 / 10; }
   .card-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
   .shot-photo > .card-photo { grid-area: 1 / 1; }
   .card-film { opacity: 0; transition: opacity .25s ease; }
   .card-film.is-live { opacity: 1; }
   .pdp-gallery { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .pdp-main { background: #858643; aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; border-radius: 0; margin: 0; }
+  .pdp-main { background: #b6b75c; aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; border-radius: 0; margin: 0; }
   .pdp-main img { width: 100%; height: 100%; object-fit: contain; display: block; transition: opacity .25s ease; }
   .pdp-main img.fading { opacity: 0; }
   .pdp-main { position: relative; }
-  .pdp-main video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #858643; }
+  .pdp-main video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #b6b75c; }
   .pdp-main video[hidden], .pdp-main img[hidden] { display: none; }
   .pdp-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; max-width: 100%; }
-  .pdp-thumb { padding: 0; border: 0; background: #858643; aspect-ratio: 1 / 1; cursor: pointer; border-radius: 6px; overflow: hidden; opacity: .72; transition: opacity .2s ease, box-shadow .2s ease; }
+  .pdp-thumb { padding: 0; border: 0; background: #b6b75c; aspect-ratio: 1 / 1; cursor: pointer; border-radius: 6px; overflow: hidden; opacity: .72; transition: opacity .2s ease, box-shadow .2s ease; }
   .pdp-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .pdp-thumb:hover { opacity: .9; }
   .pdp-thumb[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--accent, #c3c462); }
   .pdp-thumb:focus-visible { outline: 3px solid #c3c462; outline-offset: 2px; }
-  .family-shot { margin: 0 0 28px; background: #858643; border-radius: 0; overflow: hidden; }
+  .family-shot { margin: 0 0 28px; background: #b6b75c; border-radius: 0; overflow: hidden; }
   .family-shot img { width: 100%; height: auto; display: block; }
-  .extra-shot { background: #858643; aspect-ratio: 4 / 3; margin: -4px 0 14px; overflow: hidden; border-radius: 0; }
+  .extra-shot { background: #b6b75c; aspect-ratio: 4 / 3; margin: -4px 0 14px; overflow: hidden; border-radius: 0; }
   .extra-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .extra-shot.lav { background: #858643; } /* Card pack renders sit on lavender */
+  .extra-shot.lav { background: #b6b75c; } /* Card pack renders sit on lavender */
   .extra-shot.soon { display: grid; place-items: center; }
   .extra-shot.soon .chip { background: #464625; color: #c3c462; }
   /* every Extras card: image, title, text, then price pinned to the bottom so prices line up */
@@ -672,7 +672,7 @@
   /* "Pick your play grid": per-product crop of the card renders (no re-render), in true relative scale.
      Step One fills the frame, centred; Lil Step sits smaller in the middle; Big Step shares Step One's scale,
      its control end where Step One's is, and runs off the top left. Point p maps to translate + scale * p. */
-  .product-card .shot.shot-photo[data-p] { overflow: hidden; background: linear-gradient(#858643, #858643); }
+  .product-card .shot.shot-photo[data-p] { overflow: hidden; background: linear-gradient(#b6b75c, #b6b75c); }
   .product-card .shot.shot-photo[data-p] > .card-photo { transform-origin: 0 0; }
   .product-card .shot.shot-photo[data-p="grid"] > .card-photo { transform: translate(-8.74%, -17.58%) scale(1.188); }
   .product-card .shot.shot-photo[data-p="grid-ultra"] > .card-photo { transform: translate(-46.55%, -51.03%) scale(1.617); }
@@ -692,7 +692,7 @@
   @media (max-width: 900px) { .hero .wrap > .hero-cta { margin-top: -12px; } }
 
   /* ===== Light chartreuse theme (Dec 14): page = outer ring chartreuse, ink = near-black ring ===== */
-  :root { --bg: #c3c462; --bg2: #b4b558; --panel: #858643; --line: rgba(18,18,20,0.16);
+  :root { --bg: #c3c462; --bg2: #b4b558; --panel: #b6b75c; --line: rgba(18,18,20,0.16);
     --ink: #121214; --mute: rgba(18,18,20,0.7); --lime: #121214; --hair: rgba(18,18,20,0.22); }
   .btn.primary, .nav a.active, .steps .card::before, .bundle[aria-checked="true"], .pill-btn, .card-go,
   .sample-btn:active, .sample-btn.hit, .onair-pp, .onair .onair-pp, .radio-viz .bar::after, .cta .btn { color: #c3c462; }
@@ -700,8 +700,8 @@
   .chip, .onair, .ok, .sample-btn { background: rgba(18,18,20,0.09); }
   .onair button, .presets button, .bundle, .pill-btn.quiet, .legend div { background: rgba(18,18,20,0.07); }
   .bundle:hover, .pill-btn.quiet:hover { background: rgba(18,18,20,0.13); }
-  .feature-visual, .embed-cover, .cta, .legend, .steps, .product-card .shot { background: #858643; }
-  .pg-panel, .pg-panel .embed-shell { background: #858643; }
+  .feature-visual, .embed-cover, .cta, .legend, .steps, .product-card .shot { background: #b6b75c; }
+  .pg-panel, .pg-panel .embed-shell { background: #b6b75c; }
   .search, .form input, .form select, .form textarea { background: rgba(255,255,255,0.28); border-color: rgba(18,18,20,0.3); }
   .mark-ctrls input[type=color] { border-color: rgba(18,18,20,0.3); }
   .cta .ok { background: rgba(18,18,20,0.08); }
@@ -714,10 +714,11 @@
   .hero-tap { background: #121214; color: #c3c462; }
   .fs-exit { box-shadow: inset 0 0 0 1px rgba(18,18,20,.3); }
   .extra-shot.soon .chip { background: #121214; color: #c3c462; }
-  .embed-cover .btn.primary, .card .btn.primary, .cta .btn { --ring-on: #858643; }
+  .embed-cover .btn.primary, .card .btn.primary, .cta .btn { --ring-on: #b6b75c; }
   /* Dec 14: large type and product highlights in white */
   h1, h2, .hero h1 .hl { color: #ffffff; }
   .bundle[aria-checked="true"] { background: #ffffff; color: #121214; }
+  .steps .card::before { color: #ffffff; }
 </style>
 </head>
 <body>
