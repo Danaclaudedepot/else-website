@@ -726,6 +726,13 @@
   /* Logo: white letters, brightest-chartreuse square */
   .logo .else-mark--sm { --else-sm-letters: #ffffff; --else-sm-dot: #f1f58d; }
   .hero h1 .hl { color: #f1f58d; }
+  /* Instrument legend: one box, no outline; sample buttons in brightest chartreuse */
+  .legend { border: 0; }
+  .legend div, .legend > div { background: none; }
+  .sample-btn { background: #f1f58d; color: #121214; }
+  .sample-btn:hover { background: #f6f9b0; }
+  .sample-btn:active, .sample-btn.hit { background: #121214; color: #f1f58d; }
+  .sample-btn:focus-visible { outline-color: #121214; }
 </style>
 </head>
 <body>
