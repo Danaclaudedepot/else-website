@@ -1219,7 +1219,7 @@
   // Chartreuse build: films are still rendering, so every view shows its still for now.
   const FILMS_READY = false;   // product hero films + power-up "e" + loop: not yet re-rendered
   const SWAP_READY = true, DROP_READY = true;
-  const HERO_FILM = FILMS_READY ? { "grid": true, "grid-pico": true, "grid-ultra": true } : {};
+  const HERO_FILM = true ? { "grid": true, "grid-pico": true, "grid-ultra": true } : {};
   // The "08-swap" view is a looping film: the Card lifts out and a new Card with different bricks drops in.
   const SWAP_FILM = SWAP_READY ? "08-swap" : "__no-film__";
   const viewAlt = (p, v) => `${p.name}, ${VIEW_ALT[v.replace(/^\d+-/, "")] || "product view"}`;
