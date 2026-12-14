@@ -725,6 +725,7 @@
   .nav a.active { background: none; color: var(--ink); font-weight: 800; }
   /* Logo: white letters, brightest-chartreuse square */
   .logo .else-mark--sm { --else-sm-letters: #ffffff; --else-sm-dot: #f1f58d; }
+  .hero h1 .hl { color: #f1f58d; }
 </style>
 </head>
 <body>
@@ -764,6 +765,8 @@
       <div class="hero-visual">
       <div class="hero-film">
         <video id="heroFilm" muted playsinline preload="auto" poster="img/hero-drop-start.webp" width="1600" height="1000" aria-label="The camera tilts down to Step One, then building bricks drop one by one, left to right, into a pattern that plays a reggaeton beat">
+          <source src="img/hero-drop.mp4" type="video/mp4">
+          <source src="img/hero-drop.webm" type="video/webm">
         </video>
         <video id="heroLoop" muted loop playsinline preload="none" poster="img/hero-drop-poster.webp" width="1600" height="1000" hidden aria-label="Step One's playhead light sweeps across the columns again and again, playing the brick pattern">
         </video>
@@ -1207,10 +1210,11 @@
   };
   // Products whose hero view is a short film: bricks drop onto the empty Step One, then it holds the finished pattern.
   // Chartreuse build: films are still rendering, so every view shows its still for now.
-  const FILMS_READY = false;
+  const FILMS_READY = false;   // product hero films + power-up "e" + loop: not yet re-rendered
+  const SWAP_READY = true, DROP_READY = true;
   const HERO_FILM = FILMS_READY ? { "grid": true, "grid-pico": true, "grid-ultra": true } : {};
   // The "08-swap" view is a looping film: the Card lifts out and a new Card with different bricks drops in.
-  const SWAP_FILM = FILMS_READY ? "08-swap" : "__no-film__";
+  const SWAP_FILM = SWAP_READY ? "08-swap" : "__no-film__";
   const viewAlt = (p, v) => `${p.name}, ${VIEW_ALT[v.replace(/^\d+-/, "")] || "product view"}`;
   const renderProduct = (id) => {
     const p = PRODUCTS.find((x) => x.id === id); if (!p) return false;
@@ -1454,7 +1458,14 @@
   const heroCalm = matchMedia("(prefers-reduced-motion: reduce)");
   const heroToEnd = () => { try { if (heroFilm.duration) heroFilm.currentTime = heroFilm.duration - 0.05; } catch (e) {} };
   const playHero = () => {
-    if (!FILMS_READY) { heroLoopStop(); heroE.pause(); heroE.hidden = true; heroFilm.pause(); heroFilm.poster = "img/hero-drop-poster.webp"; return; }
+    if (!FILMS_READY && !DROP_READY) { heroLoopStop(); heroE.pause(); heroE.hidden = true; heroFilm.pause(); heroFilm.poster = "img/hero-drop-poster.webp"; return; }
+    if (!FILMS_READY && !heroCalm.matches) {   // drop film only (no power-up "e" yet): play it once the hero is in view
+      heroLoopStop(); heroE.pause(); heroE.hidden = true; heroPill.hidden = true; heroDropBlocked = false;
+      heroFilm.pause(); try { heroFilm.currentTime = 0; } catch (e) {}
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(startDrop, 400); } }, { threshold: 0.5 });
+      io.observe(heroFilm);
+      return;
+    }
     if (heroCalm.matches) {
       heroLoopStop();
       heroE.pause(); heroE.hidden = true;
