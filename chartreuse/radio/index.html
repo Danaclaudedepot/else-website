@@ -592,7 +592,7 @@
     background: transparent;
   }
 
-  /* ===== Grid Radio ===== */
+  /* ===== Step One Radio ===== */
   /* Covers the render's side switch (painted into the background image):
      re-draws the housing's right edge and the backdrop over it. */
   .rb-tab-patch {
@@ -600,7 +600,7 @@
     background: linear-gradient(to right, rgb(170,255,255) 0 3px, rgb(156,247,254) 3px 5px, rgb(72,128,124) 5px 7px, rgb(28,28,22) 7px 9px, #1c1c16 9px);
   }
   #rbClock { display: none; } /* the Live button already says whether you're live */
-  .device-topbar { display: none; } /* no power switch: Tune in powers the Grid on */
+  .device-topbar { display: none; } /* no power switch: Tune in powers the Step One on */
   html, body { height: 100%; overflow: hidden; }
   body { display: flex; flex-direction: column; }
   .stage { display: block; padding: 0; position: relative; overflow: hidden; width: 100%; flex: 1; }
@@ -724,7 +724,7 @@
   .rb-time { display: none; } /* the scrubber's handle shows Live */
   .rb-meta { min-height: 1.3em; }
   /* Only Volume works on the radio: hide the other knobs, and the header
-     Hold button (the Grid's own Play/Pause button holds the pattern now). */
+     Hold button (the Step One's own Play/Pause button holds the pattern now). */
   #effectDial, #pitchDial, #speedDial { visibility: hidden; } /* knob artwork is covered by .rb-panel-mask */
   #effectDial + .dial-label, #pitchDial + .dial-label, #speedDial + .dial-label { visibility: hidden; }
   .rb-hold { display: none !important; }
@@ -840,7 +840,7 @@
   .rb-dd-opt[aria-selected="true"] { background: rgba(195, 196, 98, 0.14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(195, 196, 98, 0.6); }
   .rb-dd-opt.various { grid-column: auto; }
   .rb-dd-opt.various i { background: conic-gradient(#ec6fa6, #b892ff, #4fc3f7, #7fd36a, #f5c84c, #ec6fa6); }
-  /* The header's dark field stretches down over the Grid while choosing */
+  /* The header's dark field stretches down over the Step One while choosing */
   .rb-shade {
     position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none;
     background: rgba(18,18,20, 0.82); transition: height 380ms cubic-bezier(0.65, 0, 0.35, 1);
@@ -864,7 +864,7 @@
   .rb-header .rb-brand { display: flex; align-items: center; gap: 0.34em; }
   .rb-brand .else-mark { height: 1.12em; margin-bottom: -0.06em; }
 
-  /* ===== Phone in landscape: controls fill the left half, the Grid the right half ===== */
+  /* ===== Phone in landscape: controls fill the left half, the Step One the right half ===== */
   body.rb-side { flex-direction: row; }
   body.rb-side .rb-header {
     flex: none; width: 50vw; height: 100%; overflow-y: auto; overflow-x: hidden;
@@ -1149,7 +1149,7 @@
       linear-gradient(to right, rgba(0,0,0,.5) 0%, rgba(0,0,0,.4) 5%, rgba(0,0,0,.1) 13%, rgba(0,0,0,.03) 26%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 81%, rgba(0,0,0,.05) 89%, rgba(0,0,0,.16) 100%),
       linear-gradient(to bottom, rgb(75,75,75) 0%, rgb(73,73,73) 30%, rgb(72,72,72) 47%, rgb(66,66,66) 72%, rgb(58,58,58) 100%);
   }
-  /* Dec 12, 2026 (Dana): new backdrop rendered from "website rendering CAD - Radio.3dm" - a Grid
+  /* Dec 12, 2026 (Dana): new backdrop rendered from "website rendering CAD - Radio.3dm" - a Step One
      with no Card tab or finger scoop, no ports, knobs or labels, speaker holes in the top half of
      the panel and one round Hold button (25.8 mm = 257.4px) with equal gaps left, right and below.
      Nothing in the render needs covering any more, so the grille patch goes; Hold sits over the
@@ -1165,7 +1165,7 @@
     <div class="rb-brandblock"><div class="rb-brand"><svg class="er-mark" role="img" aria-label="elseradio.com"><use href="#else-radio-mark"/></svg></div><div class="rb-tagline">Audio inspiration all day, any day.</div></div>
     <div class="rb-now">
       <div class="rb-genre" id="rbGenre">Off air</div>
-      <div class="rb-meta" id="rbMeta">A full day of music made only from Grid bricks</div>
+      <div class="rb-meta" id="rbMeta">A full day of music made only from Step One bricks</div>
     </div>
     <div class="rb-pick">
       <select id="rbGenreSel" aria-hidden="true" tabindex="-1"></select>
@@ -1186,7 +1186,7 @@
       <input type="range" id="rbTime" min="0" max="1439" step="1" aria-label="Listen at a different time of day">
       <div class="rb-time-row"><span id="rbClock">--</span><button class="rb-chip on" id="rbLive">Live</button></div>
     </div>
-    <button class="rb-hold" id="rbHold" aria-pressed="false" title="Freeze the current pattern so you can build it on your own Grid">Hold</button>
+    <button class="rb-hold" id="rbHold" aria-pressed="false" title="Freeze the current pattern so you can build it on your own Step One">Hold</button>
     <div class="rb-holdnote" id="rbHoldNote"></div>
     <div class="rb-shade" id="rbShade" aria-hidden="true"></div>
   </header>
@@ -1334,7 +1334,7 @@
   // This grid is stretched to match the controls row via a CSS transform,
   // so raw pointer coordinates (which land in scaled/visual pixels) need to
   // be divided back down to the grid's own 54px/4px pitch before they mean
-  // anything. Grid Ultra and Grid Pico use this same scale factor so every LED pixel is
+  // anything. Big Step and Lil Step use this same scale factor so every LED pixel is
   // the same physical size across all three prototypes.
   const GRID_SCALE = 1.374459;
 
@@ -1541,8 +1541,8 @@
   // many of them there are, and where they start out, is different here.
   const FESTIVE_BLOCK_COLORS = ["#e6453c", "#dde23d", "#3aa63a", "#3d7fe0"];
   const FESTIVE_WHITE_BLOCK_COLOR = "#f7f7f2"; // fifth color: drums
-  const FESTIVE_WHITE_BLOCK_COUNT = 0; // Grid Radio manages its own bricks (was 21) // added on top of the 84, i.e. as many as each other color on average
-  const FESTIVE_BLOCK_COUNT = 0; // Grid Radio manages its own bricks (was 84) // 50% more than the original 56
+  const FESTIVE_WHITE_BLOCK_COUNT = 0; // Step One Radio manages its own bricks (was 21) // added on top of the 84, i.e. as many as each other color on average
+  const FESTIVE_BLOCK_COUNT = 0; // Step One Radio manages its own bricks (was 84) // 50% more than the original 56
   // How far .festive-field extends past the device's own edges on every
   // side - wide enough to give the scattered blocks real room to spread
   // out into, rather than crowding right up against the bezel.
@@ -1896,7 +1896,7 @@
   }
 
   // True while the Effect knob is on Sustain, which lengthens every note
-  // (this prototype has no Effect knob on the Grid Pico, so it's never true there).
+  // (this prototype has no Effect knob on the Lil Step, so it's never true there).
   function sustainActive() {
     return typeof effectIndex !== "undefined" && effectIndex === EFFECT_COMET;
   }
@@ -2165,8 +2165,8 @@
     } },
   ];
 
-  // position = 1-based from the bottom row (1 = Kick). Grids with fewer than
-  // 12 rows (the 8-row Grid Pico) simply use the first ROWS drums.
+  // position = 1-based from the bottom row (1 = Kick). Step Ones with fewer than
+  // 12 rows (the 8-row Lil Step) simply use the first ROWS drums.
   function playDrumKit(position, gainScale = 1) {
     const ctx = ensureAudioCtx();
     const drum = DRUM_KIT[Math.max(0, Math.min(DRUM_KIT.length - 1, position - 1))];
@@ -2485,7 +2485,7 @@
 
     function startDrag(e) {
       if (!isOn) return; // knobs have no function while power is off
-      if (dialEl.dataset.locked === "1") return; // Grid Radio is turning this knob
+      if (dialEl.dataset.locked === "1") return; // Step One Radio is turning this knob
       dragging = true;
       dialEl.classList.add("grabbing");
       lastAngle = angleFromEvent(e);
@@ -3206,7 +3206,7 @@
 
     if (!isPaused) {
       if (window.RADIO && RADIO.active) {
-        playheadPos = RADIO.playheadPos(); // Grid Radio: the play head follows the radio's clock
+        playheadPos = RADIO.playheadPos(); // Step One Radio: the play head follows the radio's clock
       } else {
         playheadPos = ((playheadPos + playheadVelocity() * lastDt) % COLS + COLS) % COLS;
         updateBlockAudioTriggers();
@@ -3222,7 +3222,7 @@
   requestAnimationFrame(tick);
 </script>
 <script>
-// ===== Grid Radio: deterministic day-long generator =====
+// ===== Step One Radio: deterministic day-long generator =====
 // Pure functions only (no DOM): given a local date and a time of day, they
 // say which bricks sit where on the 16 x 12 grid for any bar.
 const RadioGen = (() => {
@@ -3521,7 +3521,7 @@ const RadioGen = (() => {
   return { COLS, ROWS, BARS_PER_SECTION, GENRES, dayPlan, sectionAt, barCells, describe };
 })();
 
-// ===== Grid Radio runtime: bricks, transport, audio, controls =====
+// ===== Step One Radio runtime: bricks, transport, audio, controls =====
 (() => {
   const G = RadioGen;
   // The radio keeps time on the page's own clock, so the grid plays (silently)
@@ -3544,7 +3544,7 @@ const RadioGen = (() => {
   // spots spaced evenly for the number of bricks there are.
   const stageEl = document.querySelector(".stage");
   const headerEl = document.getElementById("rbHeader");
-  // Phones held sideways: controls on the left half, the Grid on the right half.
+  // Phones held sideways: controls on the left half, the Step One on the right half.
   const sideMQ = window.matchMedia("(orientation: landscape) and (max-height: 560px)");
   let view = { x0: 0, y0: 0, x1: 0, y1: 0 }, fitScale = 1;
   function fit() {
@@ -3655,7 +3655,7 @@ const RadioGen = (() => {
   spots = buildSpots(Object.values(POOL).reduce((a, b) => a + b, 0));
   for (const [color, n] of Object.entries(POOL)) for (let i = 0; i < n; i++) makeBrick(color, randomFreeSpot());
   // Intro: before Tune in, the bricks lie scattered at random over the whole
-  // view (the Grid isn't there yet); Tune in gathers them around the Grid.
+  // view (the Step One isn't there yet); Tune in gathers them around the Step One.
   function scatterIntro() {
     // Jittered grid: one brick per cell, jitter kept inside the cell, so no two overlap.
     const tray = bricks.filter((b) => !b.cell), n = tray.length;
@@ -3859,7 +3859,7 @@ const RadioGen = (() => {
     setHeld(false);
     document.body.classList.remove("radio-on");
     rbGenre.textContent = "Off air";
-    rbMeta.textContent = "Switch the Grid on, or press Tune in, to listen";
+    rbMeta.textContent = "Switch the Step One on, or press Tune in, to listen";
   }
 
   function playheadPos() {
@@ -3942,7 +3942,7 @@ const RadioGen = (() => {
     const cells = (heldBar || cur).cells;
     for (const c of cells) counts[c.color] = (counts[c.color] || 0) + 1;
     const parts = ["white", "yellow", "blue", "red", "green"].filter((c) => counts[c]).map((c) => `<span class="rb-tally"><span class="rb-dot" style="background:${COLOR_HEX[c]}"></span>${counts[c]} ${c}</span>`);
-    rbHoldNote.innerHTML = `Build it on your Grid: &nbsp; ${parts.join(" &nbsp; ")}`;
+    rbHoldNote.innerHTML = `Build it on your Step One: &nbsp; ${parts.join(" &nbsp; ")}`;
   }
   // Releasing Hold (resumeLive) returns to the live broadcast at the end of the
   // held loop. Jumping to another time or genre (resumeLive false) switches
@@ -4032,7 +4032,7 @@ const RadioGen = (() => {
     renderClock();
   });
   // Custom picker: the rounded box grows to reveal the genres, and the header's
-  // dark field slides down over the Grid with it, then both fold back.
+  // dark field slides down over the Step One with it, then both fold back.
   {
     const dd = document.getElementById("rbDD"), head = document.getElementById("rbDDHead");
     const list = document.getElementById("rbDDList"), label = document.getElementById("rbDDLabel");
@@ -4086,7 +4086,7 @@ const RadioGen = (() => {
   setInterval(renderClock, 1000);
   renderClock();
 
-  // ---------- Straight to the radio: power the Grid on as the page opens ----------
+  // ---------- Straight to the radio: power the Step One on as the page opens ----------
   // Browsers only allow sound after the listener interacts, so the first
   // tap, click or key press anywhere unlocks the audio.
   // Tune in: the tap that starts the radio is also the one that unlocks sound.
@@ -4139,12 +4139,12 @@ const RadioGen = (() => {
     }));
     setTimeout(() => fly.remove(), 950);
   }
-  const INTRO_MS = 1000; // Grid eases in and bricks gather before the music starts
+  const INTRO_MS = 1000; // Step One eases in and bricks gather before the music starts
   document.getElementById("rbTune").addEventListener("click", () => {
     flyWordmark();
     overlayEl.classList.add("hidden");
     ensureAudioCtx(); // unlock sound now, while we still have the tap
-    // Step 1: wordmark flies up, the Grid appears, bricks gather around it.
+    // Step 1: wordmark flies up, the Step One appears, bricks gather around it.
     document.body.classList.add("rb-gather", "rb-ui-pending");
     document.body.classList.remove("rb-intro");
     layoutTray(true);
@@ -4153,7 +4153,7 @@ const RadioGen = (() => {
   });
   function powerOn() {
     // Step 2: the interface fades in while the first pattern's bricks move onto
-    // the Grid and the music starts as they land.
+    // the Step One and the music starts as they land.
     document.body.classList.remove("rb-ui-pending");
     if (!isOn) {
       // Power on directly, skipping the ELSE boot animation.
