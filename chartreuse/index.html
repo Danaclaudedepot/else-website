@@ -776,9 +776,13 @@
           <source src="img/hero-drop.webm" type="video/webm">
         </video>
         <video id="heroLoop" muted loop playsinline preload="none" poster="img/hero-drop-poster.webp" width="1600" height="1000" hidden aria-label="Step One's playhead light sweeps across the columns again and again, playing the brick pattern">
+          <source src="img/hero-loop.mp4" type="video/mp4">
+          <source src="img/hero-loop.webm" type="video/webm">
         </video>
         <canvas id="heroEq" width="1600" height="1000" aria-hidden="true" hidden></canvas>
         <video id="heroE" muted playsinline preload="auto" poster="img/hero-e-start.webp" width="1600" height="1000" aria-label="Step One seen from above powers on: its lights draw a lowercase e, then fade">
+          <source src="img/hero-e.mp4" type="video/mp4">
+          <source src="img/hero-e.webm" type="video/webm">
         </video>
       </div>
       </div>
@@ -819,7 +823,8 @@
       <h2>All day inspiration.</h2>
       <p class="lede">ELSE Radio plays music built on Step One. Pick a genre and press Hold to play along.</p>
       <div class="feature-visual">
-        <video id="radioEq" muted loop playsinline preload="metadata" poster="img/radio-eq-grid.webp" width="1600" height="1000" aria-label="Step One seen from above, its lights bouncing like a graphic equalizer to ELSE Radio"></video>
+        <video id="radioEq" muted loop playsinline preload="metadata" poster="img/radio-eq-grid.webp" width="1600" height="1000" aria-label="Step One seen from above, its lights bouncing like a graphic equalizer to ELSE Radio">
+          <source src="img/radio-eq-grid.mp4" type="video/mp4"><source src="img/radio-eq-grid.webm" type="video/webm"></video>
       </div>
       <a class="btn primary" href="#/radio">Tune in</a>
     </div>
@@ -1217,7 +1222,7 @@
   };
   // Products whose hero view is a short film: bricks drop onto the empty Step One, then it holds the finished pattern.
   // Chartreuse build: films are still rendering, so every view shows its still for now.
-  const FILMS_READY = false;   // product hero films + power-up "e" + loop: not yet re-rendered
+  const FILMS_READY = true;
   const SWAP_READY = true, DROP_READY = true;
   const HERO_FILM = true ? { "grid": true, "grid-pico": true, "grid-ultra": true } : {};
   // The "08-swap" view is a looping film: the Card lifts out and a new Card with different bricks drops in.
