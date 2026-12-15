@@ -733,6 +733,12 @@
   .sample-btn:hover { background: #f6f9b0; }
   .sample-btn:active, .sample-btn.hit { background: #121214; color: #f1f58d; }
   .sample-btn:focus-visible { outline-color: #121214; }
+  /* How it works progress: inactive steps bright chartreuse, current step white */
+  .how-dot { background: #f1f58d; }
+  .how-dot:hover { background: #f8fac2; }
+  .how-dot[aria-current="step"] { background: #ffffff; }
+  .how-pp { border-color: rgba(18,18,20,0.4); }
+  .how-pp:hover { border-color: #121214; }
 </style>
 </head>
 <body>
