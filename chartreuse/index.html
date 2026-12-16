@@ -1358,13 +1358,13 @@
   const heroEq = (() => {
     const cv = document.getElementById("heroEq"), g = cv.getContext("2d");
     const COLS = 16, ROWS = 8, X0 = 315.2, P = 45.8, YB = 386, R = 14, PASS = 3;
-    const GREEN = "#7be37b", WHITE = "#f4f4ef";
+    const GREEN = "#f1f58d", WHITE = "#f4f4ef";
     let raf = 0, firstPass = true, lastT = 0, lastCol = -1, lastNow = 0;
     const lvl = new Array(COLS).fill(0), tgt = new Array(COLS).fill(0), pk = new Array(COLS).fill(0), hold = new Array(COLS).fill(0);
     // Playhead column glows like a lit LED: brighter dots, a bloom halo and a hot core. `heat` is 1 under the
     // playhead and fades over ~0.2 s after it moves on, so the light trails off like a real LED instead of snapping.
     const heat = new Array(COLS).fill(0);
-    const G_RGB = [123, 227, 123], G_HOT = [205, 255, 165], W_RGB = [244, 244, 239], W_HOT = [255, 255, 255];
+    const G_RGB = [241, 245, 141], G_HOT = [252, 255, 205], W_RGB = [244, 244, 239], W_HOT = [255, 255, 255];
     const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
     const led = (x, y, base, hot, glow, h) => {
       if (h > 0.01) { g.shadowColor = glow; g.shadowBlur = 26 * h; }
@@ -1409,10 +1409,10 @@
             gr.addColorStop(0, `rgba(${rgb},${0.32 * h})`); gr.addColorStop(0.45, `rgba(${rgb},${0.12 * h})`); gr.addColorStop(1, `rgba(${rgb},0)`);
             g.fillStyle = gr; g.beginPath(); g.arc(x, y, hr, 0, Math.PI * 2); g.fill();
           };
-          for (let r = 0; r < n; r++) halo(YB - r * P, "170,255,120");
+          for (let r = 0; r < n; r++) halo(YB - r * P, "245,250,150");
           if (pr >= n) halo(YB - pr * P, "255,255,240");
         }
-        for (let r = 0; r < n; r++) led(x, YB - r * P, G_RGB, G_HOT, "rgba(170,255,120,0.95)", h);
+        for (let r = 0; r < n; r++) led(x, YB - r * P, G_RGB, G_HOT, "rgba(245,250,150,0.95)", h);
         if (pr >= n) led(x, YB - pr * P, W_RGB, W_HOT, "rgba(255,255,240,0.95)", h);
         g.shadowBlur = 0;
       }
