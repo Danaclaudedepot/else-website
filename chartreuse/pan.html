@@ -2288,7 +2288,7 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse") return;
-    const b = e.target.closest(SEL); if (!b) return;
+    const b = e.target.closest(SEL); if (!b || b.closest(".pan-picker")) return; // pan picker: rings only on a tap, never on a swipe
     b.classList.remove("cta-released"); b.classList.add("cta-pressed"); b.dataset.pressAt = String(performance.now());
   });
   const release = (e) => {
@@ -2730,6 +2730,7 @@
     const up = (e) => {
       if (!down || e.pointerId !== down.id) return;
       const d = down; down = null; surf.classList.remove("dragging");
+      if (!moved && d.axis === null && e.type === "pointerup" && e.pointerType !== "mouse") { surf.classList.remove("cta-released"); surf.classList.add("cta-pressed"); surf.dataset.pressAt = String(performance.now()); }
       if (d.axis !== "x") { if (!moved && e.type === "pointerup" && view.contains(d.target)) location.hash = items[idx].href; return; }
       const drag = d.cam - x; // + means camera moved left (toward previous)
       let i = idx;
