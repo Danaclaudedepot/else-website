@@ -763,6 +763,9 @@
   .dyk-ctrls .pill-btn { height: var(--ask-h, 54px); }
   .dyk { max-width: none; } .dyk-fact { max-width: 920px; }
   details.faq-all { border: 0; }
+  /* Dec 17: card renders are now framed to the card and include the loose bricks: no crop, mask or overlay */
+  .product-card .shot.shot-photo[data-p] > .card-photo { transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; object-fit: cover; }
+  .product-card .shot.shot-photo > .card-bricks { display: none !important; }
   /* Education is built but hidden until after launch (Dec 17): remove .post-launch rules to bring it back */
   .post-launch { display: none !important; }
   .nav a.active { color: #ffffff !important; font-weight: 800; background: none !important; }
@@ -1203,7 +1206,7 @@
     }
     return `<div class="dotgrid" style="grid-template-columns:repeat(${cols},${size}px);gap:${Math.max(2, Math.round(size / 3))}px">${cells.join("")}</div>`;
   };
-  const card = (p) => `<a class="card product-card" href="#/products/${p.id}"><div class="shot shot-photo" data-p="${p.id}"><img class="card-photo card-still" src="img/${p.id}-card.webp" width="1200" height="900" alt="" aria-hidden="true" decoding="async"><video class="card-photo card-film" muted loop playsinline preload="none" poster="img/${p.id}-card.webp" width="1200" height="900" aria-label="${p.name}, three-quarter view, with building bricks on its Card"><source src="img/${p.id}-card.mp4" type="video/mp4"></video><img class="card-bricks" src="img/${p.id}-card-bricks.webp" width="1200" height="900" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><h3>${p.name}</h3><p>${p.blurb}</p><div class="card-foot"><div class="price">${p.price}</div><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a>`;
+  const card = (p) => `<a class="card product-card" href="#/products/${p.id}"><div class="shot shot-photo" data-p="${p.id}"><img class="card-photo card-still" src="img/${p.id}-card.webp?v=20261217s" width="1200" height="900" alt="" aria-hidden="true" decoding="async"><video class="card-photo card-film" muted loop playsinline preload="none" poster="img/${p.id}-card.webp?v=20261217s" width="1200" height="900" aria-label="${p.name}, three-quarter view, with building bricks on its Card"><source src="img/${p.id}-card.mp4?v=20261217s" type="video/mp4"></video></div><h3>${p.name}</h3><p>${p.blurb}</p><div class="card-foot"><div class="price">${p.price}</div><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a>`;
   document.getElementById("homeProducts").innerHTML = PRODUCTS.map(card).join("");
   document.getElementById("productList").innerHTML = PRODUCTS.map(card).join("");
   // Product card films: a 40 s loop where every 10 s one brick lifts, travels and sets down on a new stud.
