@@ -826,6 +826,9 @@
     .pan-toggle { display: flex; justify-content: center; margin-top: 10px; }
   }
   .pan-picker { flex-direction: column; margin-top: 30px; }
+  .pan-picker .product-card { touch-action: pan-y; }
+  .pan-picker .pan-text { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .pan-picker .product-card.dragging, .pan-picker .product-card.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
   .pan-picker .shot.shot-photo { position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; background: #fbfbfb; }
   .pan-picker .shot.shot-photo.dragging { cursor: grabbing; }
   .pan-field { position: absolute; top: 0; left: 0; height: 100%; width: auto; max-width: none; display: block; will-change: transform; pointer-events: none; -webkit-user-drag: none; }
@@ -2701,17 +2704,22 @@
 
     // Drag: the image follows the finger; on release, snap by distance or flick speed.
     let down = null, moved = false;
-    view.addEventListener("pointerdown", (e) => {
+    // The whole card (picture and description) takes the swipe; a drag never counts as a tap on the link.
+    const surf = box.querySelector(".product-card");
+    surf.addEventListener("click", (e) => { if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; } }, true);
+    let suppress = false;
+    surf.addEventListener("dragstart", (e) => e.preventDefault());
+    surf.addEventListener("pointerdown", (e) => {
       if (e.button) return; cancelAnimationFrame(anim);
-      down = { x0: e.clientX, y0: e.clientY, cam: x, t: performance.now(), lx: e.clientX, v: 0, axis: null, id: e.pointerId };
-      moved = false;
+      down = { target: e.target, x0: e.clientX, y0: e.clientY, cam: x, t: performance.now(), lx: e.clientX, v: 0, axis: null, id: e.pointerId };
+      moved = false; suppress = false;
     });
-    view.addEventListener("pointermove", (e) => {
+    surf.addEventListener("pointermove", (e) => {
       if (!down || e.pointerId !== down.id) return;
       const dx = e.clientX - down.x0, dy = e.clientY - down.y0;
-      if (!down.axis) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; down.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (down.axis === "x") { view.setPointerCapture(e.pointerId); view.classList.add("dragging"); } }
+      if (!down.axis) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; down.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (down.axis === "x") { surf.setPointerCapture(e.pointerId); surf.classList.add("dragging"); } }
       if (down.axis !== "x") return;
-      moved = true;
+      moved = true; suppress = true;
       const now = performance.now(), dt = Math.max(1, now - down.t);
       down.v = 0.8 * ((e.clientX - down.lx) / dt) + 0.2 * down.v; down.t = now; down.lx = e.clientX;
       let nx = down.cam - dx;
@@ -2721,8 +2729,8 @@
     });
     const up = (e) => {
       if (!down || e.pointerId !== down.id) return;
-      const d = down; down = null; view.classList.remove("dragging");
-      if (d.axis !== "x") { if (!moved && e.type === "pointerup") location.hash = items[idx].href; return; }
+      const d = down; down = null; surf.classList.remove("dragging");
+      if (d.axis !== "x") { if (!moved && e.type === "pointerup" && view.contains(d.target)) location.hash = items[idx].href; return; }
       const drag = d.cam - x; // + means camera moved left (toward previous)
       let i = idx;
       if (performance.now() - d.t > 80) d.v = 0; // finger stopped before lifting: no flick
@@ -2730,7 +2738,7 @@
       else if (camX(idx) - x > vw * SNAP_DIST || d.v > SNAP_VEL) i = idx - 1;
       goTo(i);
     };
-    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    surf.addEventListener("pointerup", up); surf.addEventListener("pointercancel", up);
     img.addEventListener("load", layout);
     layout(); show(0);
   });
