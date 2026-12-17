@@ -763,6 +763,14 @@
   .dyk-ctrls .pill-btn { height: var(--ask-h, 54px); }
   .dyk { max-width: none; } .dyk-fact { max-width: 920px; }
   details.faq-all { border: 0; }
+  /* Easy as: equal space above and below Learn more, matching the hero and radio CTAs */
+  .easy-cta { margin-top: 58px !important; min-height: 0 !important; padding: 0 !important; }
+  .easy-cta .btn { margin-block: 0 !important; }
+  section.band:has(.easy-cta) { padding-bottom: 58px !important; }
+  .product-card .shot.shot-photo { background: #ffffff; }
+  .pdp-main { position: relative; }
+  .pdp-main img.pdp-xfade { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+  .pdp-main img.pdp-xfade.in { opacity: 1; }
   /* Dec 17: price + arrow sit in an edge-to-edge olive bar at the foot of each product card */
   .product-card .card-foot { margin: auto -28px -28px; padding: 16px 28px; background: #b6b75c; align-items: center; }
   .product-card .card-foot .price { color: #121214; }
@@ -868,7 +876,7 @@
         <div class="card"><p>Adjust the knobs to tune your melody.</p></div>
         <div class="card"><p>Save your creation by removing the card.</p></div>
       </div>
-      <div class="row" style="margin-top:28px"><a class="btn primary" href="#/how-it-works">Learn more</a></div>
+      <div class="row easy-cta"><a class="btn primary" href="#/how-it-works">Learn more</a></div>
     </div>
   </section>
 
@@ -1237,7 +1245,7 @@
       else v.pause();
     };
     // The still sits underneath; the film fades in only once it is actually playing, so there is no blank flash while it loads.
-    films.forEach((v) => v.addEventListener("playing", () => v.classList.add("is-live"), { once: true }));
+    films.forEach((v) => v.addEventListener("playing", () => { const on = () => v.classList.add("is-live"); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => requestAnimationFrame(on)); else setTimeout(on, 120); }, { once: true }));
     films.forEach((v, i) => v.addEventListener("loadedmetadata", () => { try { v.currentTime = (i % 3) * 3.3; } catch (e) {} }, { once: true }));
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) {
@@ -1348,6 +1356,7 @@
       const v = t.dataset.v;
       if (swapFilm) {
         if (v === SWAP_FILM) {
+          show.tok = (show.tok || 0) + 1; mainImg.parentElement.querySelectorAll(".pdp-xfade").forEach((x) => x.remove()); show.cover = null;
           if (film) { film.pause(); film.hidden = true; }
           mainImg.hidden = true; swapFilm.hidden = false;
           if (swapFilm.preload !== "auto") swapFilm.preload = "auto";
@@ -1357,16 +1366,23 @@
           }
           return;
         }
-        swapFilm.pause(); swapFilm.hidden = true;
+        swapFilm.pause(); if (!swapFilm.hidden) show.cover = swapFilm;
       }
       if (film) {
-        if (v === "01-hero") { mainImg.hidden = true; film.hidden = false; playFilm(); return; }
-        film.pause(); film.hidden = true; mainImg.hidden = false;
+        if (v === "01-hero") { show.tok = (show.tok || 0) + 1; mainImg.parentElement.querySelectorAll(".pdp-xfade").forEach((x) => x.remove()); if (show.cover && show.cover !== film) show.cover.hidden = true; show.cover = null; mainImg.hidden = true; film.hidden = false; playFilm(); return; }
+        film.pause(); if (!film.hidden) show.cover = film;
       }
-      const next = new Image();
-      next.src = `img/pdp/${p.id}-${v}.webp?v=20261217b4`;
-      mainImg.classList.add("fading");
-      const swap = () => { mainImg.src = next.src; mainImg.alt = viewAlt(p, v); requestAnimationFrame(() => mainImg.classList.remove("fading")); };
+      // Cross-fade: the new view is decoded first, laid over the current one and faded in, so the
+      // frame is never empty and nothing blinks.
+      const src = `img/pdp/${p.id}-${v}.webp?v=20261217b4`, tok = (show.tok = (show.tok || 0) + 1);
+      const next = new Image(); next.src = src; next.alt = ""; next.className = "pdp-xfade";
+      const swap = () => {
+        if (tok !== show.tok) return;
+        const box = mainImg.parentElement; box.querySelectorAll(".pdp-xfade").forEach((x) => x.remove());
+        box.appendChild(next);
+        requestAnimationFrame(() => requestAnimationFrame(() => next.classList.add("in")));
+        setTimeout(() => { if (tok !== show.tok) return; mainImg.src = src; mainImg.alt = viewAlt(p, v); const done = () => { if (tok !== show.tok) return; mainImg.hidden = false; if (show.cover) { show.cover.hidden = true; show.cover = null; } requestAnimationFrame(() => next.remove()); }; mainImg.decode ? mainImg.decode().then(done, done) : done(); }, 260);
+      };
       (next.decode ? next.decode() : Promise.resolve()).then(swap, swap);
     };
     thumbs.forEach((t, i) => {
@@ -1394,14 +1410,23 @@
   // the drop waits for it to end. heroE's last frame is identical to heroFilm's first,
   // so hiding heroE at the handoff is seamless. With reduced motion neither film plays:
   // the drop jumps to its last frame, the finished pattern.
+  // Run fn once the video has actually painted a frame (not just fired "playing"), so a layer
+  // underneath is never uncovered before the new picture is on screen.
+  const afterFrame = (v, fn) => {
+    let done = false; const go = () => { if (!done) { done = true; requestAnimationFrame(fn); } };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(go);
+    else v.addEventListener("timeupdate", go, { once: true });
+    setTimeout(go, 700);
+  };
   const heroFilm = document.getElementById("heroFilm");
   const heroE = document.getElementById("heroE");
   let heroWantDrop = false;
   const startDrop = () => {
     heroWantDrop = false;
     if (current !== "home") return;
-    heroE.hidden = true;
-    const p = heroFilm.play(); if (p && p.catch) p.catch((err) => { heroDropBlocked = true; heroBlocked(err); });
+    const p = heroFilm.play();   // the "e" stays on top until the drop has painted its first frame (they match)
+    afterFrame(heroFilm, () => { if (!heroFilm.paused) heroE.hidden = true; });
+    if (p && p.catch) p.catch((err) => { heroE.hidden = true; heroDropBlocked = true; heroBlocked(err); });
   };
   heroE.addEventListener("ended", () => { if (heroWantDrop) startDrop(); });
   // Once the drop has landed in the low view, the LED playhead sweeps the columns on a loop
@@ -1410,9 +1435,12 @@
   heroFilm.addEventListener("play", () => { if (heroLoop.preload !== "auto") { heroLoop.preload = "auto"; try { heroLoop.load(); } catch (e) {} } });
   heroFilm.addEventListener("ended", () => {
     if (current !== "home" || heroCalm.matches) return;
-    heroLoop.hidden = false;
+    // The loop is revealed only after its first frame is painted; until then the drop's last frame (identical) shows.
+    heroLoop.style.opacity = "0"; heroLoop.hidden = false;
     try { heroLoop.currentTime = 0; } catch (e) {}
-    const p = heroLoop.play(); if (p && p.catch) p.catch(() => { heroLoop.hidden = true; });
+    const p = heroLoop.play();
+    afterFrame(heroLoop, () => { heroLoop.style.opacity = ""; });
+    if (p && p.catch) p.catch(() => { heroLoop.hidden = true; heroLoop.style.opacity = ""; });
   });
   // Equalizer above the Step One: 16 columns of dots, each over its Step One column (in the film's 1600 × 1000
   // frame). On the playhead's first pass each column appears as the playhead reaches it; after that the
