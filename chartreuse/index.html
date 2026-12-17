@@ -763,6 +763,13 @@
   .dyk-ctrls .pill-btn { height: var(--ask-h, 54px); }
   .dyk { max-width: none; } .dyk-fact { max-width: 920px; }
   details.faq-all { border: 0; }
+  /* Dec 17: price + arrow sit in an edge-to-edge olive bar at the foot of each product card */
+  .product-card .card-foot { margin: auto -28px -28px; padding: 16px 28px; background: #b6b75c; align-items: center; }
+  .product-card .card-foot .price { color: #121214; }
+  .product-card .card-go { margin: 0 !important; }
+  /* carousel dots: yellow, current one white (as on How it works) */
+  .swipe-dots button::before { background: #f1f58d !important; }
+  .swipe-dots button[aria-current="true"]::before { background: #ffffff !important; }
   /* Dec 17: card renders are now framed to the card and include the loose bricks: no crop, mask or overlay */
   .product-card .shot.shot-photo[data-p] > .card-photo { transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; object-fit: cover; }
   .product-card .shot.shot-photo > .card-bricks { display: none !important; }
