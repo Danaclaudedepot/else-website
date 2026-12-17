@@ -763,6 +763,9 @@
   .dyk-ctrls .pill-btn { height: var(--ask-h, 54px); }
   .dyk { max-width: none; } .dyk-fact { max-width: 920px; }
   details.faq-all { border: 0; }
+  .topic-card { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; min-height: 0 !important; }
+  .topic-card h3 { margin: 0 !important; }
+  .topic-card .card-go { flex: 0 0 auto; }
   [data-page="support"] .grid.g4 > .card { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
   details.faq-all > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; }
   details.faq-all > summary h2 { margin: 0; }
@@ -981,10 +984,10 @@
   </div></section>
   <section><div class="wrap">
     <div class="grid g4">
-      <a class="card" href="#/support/setup" style="text-decoration:none"><h3>Getting started</h3><p>Unbox, charge and play your first pattern.</p></a>
-      <a class="card" href="#/support/guide" style="text-decoration:none"><h3>Brick guide</h3><p>What each row, column and color does.</p></a>
-      <a class="card" href="#/shipping" style="text-decoration:none"><h3>Orders &amp; shipping</h3><p>Delivery times, returns and exchanges.</p></a>
-      <a class="card" href="#/warranty" style="text-decoration:none"><h3>Warranty</h3><p>What's covered and how to make a claim.</p></a>
+      <a class="card topic-card" href="#/support/setup" style="text-decoration:none"><h3>Getting started</h3><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="card topic-card" href="#/support/guide" style="text-decoration:none"><h3>Brick guide</h3><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="card topic-card" href="#/shipping" style="text-decoration:none"><h3>Orders &amp; shipping</h3><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      <a class="card topic-card" href="#/warranty" style="text-decoration:none"><h3>Warranty</h3><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
     <details class="faq-all" style="margin-top:56px"><summary><h2>Frequently asked questions</h2></summary>
     <div id="faq" style="margin-top:20px"></div></details>
