@@ -2336,11 +2336,45 @@
   mute.type = "button"; mute.className = "how-pp how-mute"; mute.setAttribute("aria-label", "Turn sound on");
   mute.innerHTML = '<svg class="i-off" width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5h3l4-4v12L4 9H1z" fill="currentColor"/><path d="M11 4.5l4 5M15 4.5l-4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-on" width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 5h3l4-4v12L4 9H1z" fill="currentColor"/><path d="M10.5 4.2a4 4 0 0 1 0 5.6M12.6 2.3a6.8 6.8 0 0 1 0 9.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   dotsEl.appendChild(mute);
+  // The clips are silent files; their sound is a separate track per clip (the notes each brick plays,
+  // rendered from the Playground's own instruments, plus snaps and clicks), played through Web Audio
+  // in step with the clip: it starts from the clip's current time whenever the clip plays and stops
+  // whenever it pauses, ends or changes.
+  let actx = null, master = null, src = null;
+  const bufs = {};
+  const getBuf = (clip) => bufs[clip] || (bufs[clip] = fetch("audio/how/hiw-" + clip + ".mp3?v=20261217a")
+    .then((r) => r.arrayBuffer()).then((a) => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).catch(() => null));
+  const stopAudio = () => { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } };
+  const startAudio = (el) => {
+    stopAudio();
+    const i = layers.indexOf(el), st = STEPS[i];
+    if (!soundOn || !actx || !st || !st.clip || el !== layers[cur] || el.paused) return;
+    const tok = (startAudio.tok = (startAudio.tok || 0) + 1);
+    getBuf(st.clip).then((b) => {
+      if (!b || tok !== startAudio.tok || el !== layers[cur] || el.paused || !soundOn) return;
+      stopAudio();
+      const off = Math.max(0, el.currentTime);
+      if (off >= b.duration) return;
+      src = actx.createBufferSource(); src.buffer = b; src.connect(master); src.start(0, off);
+    });
+  };
+  layers.forEach((el) => {
+    if (el.tagName !== "VIDEO") return;
+    el.addEventListener("playing", () => startAudio(el));
+    ["pause", "waiting", "ended", "seeking", "emptied"].forEach((t) => el.addEventListener(t, () => { if (el === layers[cur] || !src) stopAudio(); }));
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopAudio(); if (actx && actx.state === "running") actx.suspend(); } else if (actx && soundOn) actx.resume(); });
   mute.addEventListener("click", () => {
     soundOn = !soundOn;
     mute.classList.toggle("is-on", soundOn);
     mute.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
-    layers.forEach((el) => { if (el.tagName === "VIDEO") el.muted = !soundOn; });
+    if (soundOn) {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; actx = new AC(); master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} }
+      actx.resume();
+      STEPS.forEach((st, k) => { if (st.clip && Math.abs(k - cur) <= 2) getBuf(st.clip); });
+      const el = layers[cur]; if (el && el.tagName === "VIDEO" && !el.paused) startAudio(el);
+    } else stopAudio();
   });
   const dots = STEPS.map((st, i) => {
     const b = document.createElement("button");
@@ -2390,6 +2424,8 @@
     cur = i; holdLeft = HOLD;
     const el = layers[i], token = ++swapToken;
     load(el); load(layers[i + 1]);                       // warm up the next clip too
+    stopAudio();
+    if (soundOn && actx) [i, i + 1].forEach((k) => { if (STEPS[k] && STEPS[k].clip) getBuf(STEPS[k].clip); });
     if (el.tagName === "VIDEO") { try { el.currentTime = 0; } catch (e) {} }
     const show = () => {
       if (token !== swapToken) return;
