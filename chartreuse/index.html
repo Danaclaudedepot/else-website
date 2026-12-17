@@ -1219,8 +1219,10 @@
     return `<div class="dotgrid" style="grid-template-columns:repeat(${cols},${size}px);gap:${Math.max(2, Math.round(size / 3))}px">${cells.join("")}</div>`;
   };
   const card = (p) => `<a class="card product-card" href="#/products/${p.id}"><div class="shot shot-photo" data-p="${p.id}"><img class="card-photo card-still" src="img/${p.id}-card.webp?v=20261217s" width="1200" height="900" alt="" aria-hidden="true" decoding="async"><video class="card-photo card-film" muted loop playsinline preload="none" poster="img/${p.id}-card.webp?v=20261217s" width="1200" height="900" aria-label="${p.name}, three-quarter view, with building bricks on its Card"><source src="img/${p.id}-card.mp4?v=20261217s" type="video/mp4"></video></div><h3>${p.name}</h3><p>${p.blurb}</p><div class="card-foot"><div class="price">${p.price}</div><span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a>`;
-  document.getElementById("homeProducts").innerHTML = PRODUCTS.map(card).join("");
-  document.getElementById("productList").innerHTML = PRODUCTS.map(card).join("");
+  // Card order (Dec 17): Step One, Lil Step, Big Step
+  const CARD_ORDER = ["grid", "grid-pico", "grid-ultra"].map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+  document.getElementById("homeProducts").innerHTML = CARD_ORDER.map(card).join("");
+  document.getElementById("productList").innerHTML = CARD_ORDER.map(card).join("");
   // Product card films: a 40 s loop where every 10 s one brick lifts, travels and sets down on a new stud.
   // The pauses are baked into the film, so it plays natively with no seeking (smooth on iOS Safari).
   // Cards start offset by their position, only play while on screen, and reduced motion keeps the still.
@@ -1249,7 +1251,7 @@
   document.querySelectorAll(".swipe-dots").forEach((dots) => {
     const row = document.getElementById(dots.dataset.for);
     const cards = [...row.children];
-    dots.innerHTML = cards.map((c, i) => `<button type="button" aria-label="Show ${PRODUCTS[i].name}"></button>`).join("");
+    dots.innerHTML = cards.map((c, i) => `<button type="button" aria-label="Show ${CARD_ORDER[i].name}"></button>`).join("");
     const btns = [...dots.children];
     const mark = () => {
       const x = row.scrollLeft; let i = 0, best = Infinity;
