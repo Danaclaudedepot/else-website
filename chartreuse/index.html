@@ -768,6 +768,11 @@
   .easy-cta .btn { margin-block: 0 !important; }
   section.band:has(.easy-cta) { padding-bottom: 58px !important; }
   .product-card .shot.shot-photo { background: #ffffff; }
+  /* Easy as: the A B C are live dot grids; a small playhead sweeps each letter in turn when the section comes into view */
+  .steps .card.has-glyph::before { display: none; }
+  .step-glyph { position: absolute; left: 0; top: 0; width: 58.8px; height: 84px; overflow: visible; pointer-events: none; }
+  .step-glyph .dot { fill: #ffffff; }
+  .step-glyph .ph { fill: #ffffff; opacity: 0; }
   .cta { border: 0 !important; box-shadow: none !important; }
   /* Dec 17: every section heading is the same size as the hero headline */
   h2, h1.dyk-h { font-size: clamp(44px, 7.6vw, 96px) !important; letter-spacing: -0.04em !important; line-height: 1.02 !important; }
@@ -2469,6 +2474,76 @@
   };
   if (location.hash.replace(/^#\/?/, "").startsWith("how-it-works")) window.howPage(true);
 })();
+
+  // ---------- Easy as: playhead sweep across the A B C (Dec 17) ----------
+  // Each letter is drawn as dots (as in the Playground's volume digits). When the section scrolls into
+  // view, a small playhead - a column of glowing white dots, like the equalizer - passes across A, then
+  // B, then C. Letter dots it crosses flare and fade back, the way LEDs fall off on the equalizer.
+  (function () {
+    const cards = [...document.querySelectorAll('[data-page="home"] .steps .card')];
+    if (cards.length !== 3) return;
+    const G = [
+      ["0111110","1111111","1100011","1100011","1100011","1111111","1111111","1100011","1100011","1100011"],
+      ["1111110","1111111","1100011","1100011","1111110","1111110","1100011","1100011","1111111","1111110"],
+      ["0111110","1111111","1100011","1100000","1100000","1100000","1100000","1100011","1111111","0111110"]];
+    const NS = "http://www.w3.org/2000/svg";
+    const fid = "stepGlow";
+    const glyphs = cards.map((card, i) => {
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "step-glyph"); svg.setAttribute("viewBox", "0 0 7 10"); svg.setAttribute("aria-hidden", "true");
+      if (i === 0) svg.innerHTML = `<defs><filter id="${fid}" x="-1" y="-1" width="3" height="3"><feGaussianBlur in="SourceGraphic" stdDeviation="0.32" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.9" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+      const cols = [];
+      for (let c = 0; c < 7; c++) cols.push([]);
+      G[i].forEach((row, r) => [...row].forEach((ch, c) => {
+        const on = ch === "1";
+        const d = document.createElementNS(NS, "circle");
+        d.setAttribute("cx", c + 0.5); d.setAttribute("cy", r + 0.5); d.setAttribute("r", 0.4);
+        d.setAttribute("class", on ? "dot" : "ph");
+        d.setAttribute("filter", `url(#${fid})`);
+        d.style.filter = "none";   // the glow filter is only switched on while a dot is lit
+        svg.appendChild(d); cols[c].push({ el: d, on });
+      }));
+      card.prepend(svg); card.classList.add("has-glyph");
+      return cols;
+    });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const RATE = 11;            // columns per second
+    const GAP = 0.18;           // pause between letters (s)
+    const FALL = 0.45;          // afterglow (s)
+    const PER = 7 / RATE + GAP;
+    let t0 = 0, raf = 0;
+    const lit = new Set();
+    function frame(now) {
+      const t = (now - t0) / 1000;
+      let busy = false;
+      glyphs.forEach((cols, i) => {
+        const x = (t - i * PER) * RATE;          // playhead column position within this letter
+        cols.forEach((col, c) => {
+          const since = (x - c) / RATE;          // seconds since the playhead reached this column
+          const head = x >= c && x < c + 1;
+          col.forEach((d) => {
+            let v;
+            if (head) v = 1;
+            else if (since > 0 && since < FALL + 1 / RATE) v = Math.pow(1 - (since - 1 / RATE) / FALL, 2) * (d.on ? 1 : 0.0);
+            else v = 0;
+            v = Math.max(0, Math.min(1, v));
+            if (v > 0) { busy = true; lit.add(d); }
+            if (d.on) { d.el.style.filter = v > 0.02 ? "" : "none"; d.el.style.opacity = 1; d.el.setAttribute("r", (0.4 + 0.06 * v).toFixed(3)); }
+            else { d.el.style.opacity = (head ? 0.85 : 0).toFixed(2); d.el.style.filter = head ? "" : "none"; }
+          });
+        });
+        if (x < 7 + FALL * RATE + 1) busy = true;
+      });
+      if (busy) raf = requestAnimationFrame(frame); else raf = 0;
+    }
+    const play = () => { if (raf) return; t0 = performance.now(); raf = requestAnimationFrame(frame); };
+    let shown = false;
+    new IntersectionObserver((es) => {
+      const vis = es.some((e) => e.isIntersecting);
+      if (vis && !shown) { shown = true; setTimeout(play, 250); }
+      if (!vis) shown = false;            // plays again each time the section scrolls back into view
+    }, { threshold: 0.6 }).observe(cards[0].parentElement);
+  })();
 
   // ---------- Even spacing under product images (Dec 17) ----------
   // The space between the visible bottom of a product image (its ground shadow) and the CTA below it
