@@ -772,8 +772,10 @@
   .swipe-dots button[aria-current="true"]::before { background: #ffffff !important; }
   /* Dec 17: on phones each card is a little narrower than the screen so the next one peeks in from the right */
   @media (max-width: 760px) {
-    .grid.swipe { margin-right: calc(-1 * max(5vw, 16px)); padding-right: max(5vw, 16px); scroll-padding-left: 0; }
-    .grid.swipe > .card { flex: 0 0 84%; scroll-snap-align: start; }
+    .grid.swipe { --m: max(5vw, 16px); margin-left: calc(-1 * var(--m)); margin-right: calc(-1 * var(--m)); padding-left: var(--m); padding-right: var(--m); scroll-padding: 0 var(--m); }
+    .grid.swipe > .card { flex: 0 0 calc(100vw - 2 * (14px + 12px)); scroll-snap-align: center; }
+    .grid.swipe > .card:first-child { scroll-snap-align: start; }
+    .grid.swipe > .card:last-child { scroll-snap-align: end; }
   }
   /* Dec 17: card renders are now framed to the card and include the loose bricks: no crop, mask or overlay */
   .product-card .shot.shot-photo[data-p] > .card-photo { transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; object-fit: cover; }
