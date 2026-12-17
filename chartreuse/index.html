@@ -766,11 +766,11 @@
   /* Education is built but hidden until after launch (Dec 17): remove .post-launch rules to bring it back */
   .post-launch { display: none !important; }
   .nav a.active { color: #ffffff !important; font-weight: 800; background: none !important; }
-  .nav a.active::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; background: #f1f58d; margin-left: 0.35em; vertical-align: 0.08em; }
+  .nav a.active::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; background: #f1f58d; margin-right: 0.35em; vertical-align: 0.08em; }
   @media (max-width: 960px) {
     .nav a { padding-right: var(--burger-inset, 16px) !important; }
     .nav a.active { color: #ffffff !important; font-weight: 800; }
-    .nav a.active::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-radius: 50%; background: #f1f58d; margin-left: 0.28em; vertical-align: 0.12em; }
+    .nav a.active::before { content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-radius: 50%; background: #f1f58d; margin-right: 0.28em; vertical-align: 0.12em; }
   }
   .topic-card { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; min-height: 0 !important; }
   .topic-card h3 { margin: 0 !important; }
