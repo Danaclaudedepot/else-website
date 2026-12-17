@@ -765,6 +765,8 @@
   details.faq-all { border: 0; }
   /* Education is built but hidden until after launch (Dec 17): remove .post-launch rules to bring it back */
   .post-launch { display: none !important; }
+  .nav a.active { color: #ffffff !important; font-weight: 800; background: none !important; }
+  .nav a.active::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; background: #f1f58d; margin-left: 0.35em; vertical-align: 0.08em; }
   @media (max-width: 960px) {
     .nav a { padding-right: var(--burger-inset, 16px) !important; }
     .nav a.active { color: #ffffff !important; font-weight: 800; }
