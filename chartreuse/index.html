@@ -2342,7 +2342,8 @@
   // whenever it pauses, ends or changes.
   let actx = null, master = null, src = null;
   const bufs = {};
-  const getBuf = (clip) => bufs[clip] || (bufs[clip] = fetch("audio/how/hiw-" + clip + ".mp3?v=20261217a")
+  const NO_SOUND = new Set(["01", "02"]);   // playhead-only steps stay silent (no ticks)
+  const getBuf = (clip) => NO_SOUND.has(clip) ? Promise.resolve(null) : bufs[clip] || (bufs[clip] = fetch("audio/how/hiw-" + clip + ".mp3?v=20261217a")
     .then((r) => r.arrayBuffer()).then((a) => new Promise((ok, no) => actx.decodeAudioData(a, ok, no))).catch(() => null));
   const stopAudio = () => { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } };
   const startAudio = (el) => {
