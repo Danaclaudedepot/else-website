@@ -770,6 +770,11 @@
   /* carousel dots: yellow, current one white (as on How it works) */
   .swipe-dots button::before { background: #f1f58d !important; }
   .swipe-dots button[aria-current="true"]::before { background: #ffffff !important; }
+  /* Dec 17: on phones each card is a little narrower than the screen so the next one peeks in from the right */
+  @media (max-width: 760px) {
+    .grid.swipe { margin-right: calc(-1 * max(5vw, 16px)); padding-right: max(5vw, 16px); scroll-padding-left: 0; }
+    .grid.swipe > .card { flex: 0 0 84%; scroll-snap-align: start; }
+  }
   /* Dec 17: card renders are now framed to the card and include the loose bricks: no crop, mask or overlay */
   .product-card .shot.shot-photo[data-p] > .card-photo { transform: none !important; -webkit-mask-image: none !important; mask-image: none !important; object-fit: cover; }
   .product-card .shot.shot-photo > .card-bricks { display: none !important; }
@@ -1247,7 +1252,9 @@
     dots.innerHTML = cards.map((c, i) => `<button type="button" aria-label="Show ${PRODUCTS[i].name}"></button>`).join("");
     const btns = [...dots.children];
     const mark = () => {
-      const i = Math.round(row.scrollLeft / Math.max(1, row.clientWidth));
+      const x = row.scrollLeft; let i = 0, best = Infinity;
+      cards.forEach((c, j) => { const d = Math.abs(c.offsetLeft - cards[0].offsetLeft - x); if (d < best) { best = d; i = j; } });
+      if (x > 4 && row.scrollWidth > row.clientWidth + 4 && x + row.clientWidth >= row.scrollWidth - 2) i = cards.length - 1;
       btns.forEach((b, j) => b.setAttribute("aria-current", j === Math.min(i, btns.length - 1) ? "true" : "false"));
     };
     btns.forEach((b, j) => b.addEventListener("click", () => row.scrollTo({ left: cards[j].offsetLeft - cards[0].offsetLeft, behavior: "smooth" })));
