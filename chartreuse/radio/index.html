@@ -1829,7 +1829,16 @@
   }
   // If iOS pauses audio (lock screen, call, app switch), pick it back up on return or next tap.
   const wakeAudio = () => { if (audioCtx && audioCtx.state !== "running" && audioCtx.state !== "closed") audioCtx.resume().catch(() => {}); };
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeAudio(); });
+  // Going to the background (phone locked, app or tab switched) silences the station completely:
+  // the audio clock is suspended and the silent keep-alive loop paused. Otherwise iOS keeps the page's
+  // audio alive while throttling its timers, so stray notes play at odd moments on the lock screen.
+  const sleepAudio = () => {
+    try { if (audioCtx && audioCtx.state === "running") audioCtx.suspend(); } catch (e) {}
+    try { window.__rbSilentLoop && window.__rbSilentLoop.pause(); } catch (e) {}
+  };
+  const wakeLoop = () => { try { const a = window.__rbSilentLoop; if (a && a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) sleepAudio(); else { wakeAudio(); wakeLoop(); } });
+  addEventListener("pagehide", sleepAudio);
   ["pointerdown", "touchend"].forEach((ev) => window.addEventListener(ev, wakeAudio, true));
 
   // Quick attack either way; the decay/release is what changes. Normally a
