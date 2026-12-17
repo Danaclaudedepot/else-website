@@ -2490,7 +2490,7 @@
     const glyphs = cards.map((card, i) => {
       const svg = document.createElementNS(NS, "svg");
       svg.setAttribute("class", "step-glyph"); svg.setAttribute("viewBox", "0 0 7 10"); svg.setAttribute("aria-hidden", "true");
-      if (i === 0) svg.innerHTML = `<defs><filter id="${fid}" x="-1" y="-1" width="3" height="3"><feGaussianBlur in="SourceGraphic" stdDeviation="0.32" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="0.9" result="b2"/><feMerge><feMergeNode in="b2"/><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+      if (i === 0) svg.innerHTML = `<defs><filter id="${fid}" x="-1" y="-1" width="3" height="3"><feGaussianBlur in="SourceGraphic" stdDeviation="0.16" result="b1"/><feComponentTransfer in="b1" result="b2"><feFuncA type="linear" slope="0.6"/></feComponentTransfer><feMerge><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
       const cols = [];
       for (let c = 0; c < 7; c++) cols.push([]);
       G[i].forEach((row, r) => [...row].forEach((ch, c) => {
@@ -2532,7 +2532,7 @@
             const k = v;
             d.el.style.fill = `rgb(${Math.round(241 + 14 * k)},${Math.round(245 + 10 * k)},${Math.round(141 + 114 * k)})`;
             d.el.style.filter = k > 0.02 ? "" : "none";
-            d.el.setAttribute("r", (0.4 + 0.06 * k).toFixed(3));
+            d.el.setAttribute("r", (0.4 + 0.02 * k).toFixed(3));
           });
         });
         if (x < 7 + FALL * RATE + 1) busy = true;
