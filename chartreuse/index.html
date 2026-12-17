@@ -763,9 +763,16 @@
   .dyk-ctrls .pill-btn { height: var(--ask-h, 54px); }
   .dyk { max-width: none; } .dyk-fact { max-width: 920px; }
   details.faq-all { border: 0; }
+  /* Education is built but hidden until after launch (Dec 17): remove .post-launch rules to bring it back */
+  .post-launch { display: none !important; }
+  @media (max-width: 960px) {
+    .nav a { padding-right: var(--burger-inset, 16px) !important; }
+    .nav a.active { color: #ffffff !important; font-weight: 800; }
+    .nav a.active::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; border-radius: 50%; background: #f1f58d; margin-left: 0.28em; vertical-align: 0.12em; }
+  }
   .topic-card { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; min-height: 0 !important; }
   .topic-card h3 { margin: 0 !important; }
-  .topic-card .card-go { flex: 0 0 auto; }
+  .topic-card .card-go { flex: 0 0 auto; margin: 0 !important; }
   [data-page="support"] .grid.g4 > .topic-card { padding: 14px 14px 14px 24px !important; }
   [data-page="support"] .grid.g4 > .card { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
   details.faq-all > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; }
@@ -787,9 +794,9 @@
     <a class="logo" href="#/" aria-label="ELSE home"><svg class="else-mark else-mark--sm" role="img" aria-label="ELSE"><use href="#else-mark-sm"/></svg></a>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="#/products" data-r="products">Products</a>
-      <a href="#/playground" data-r="playground">Product Playground</a>
+      <a href="#/playground" data-r="playground">Playground</a>
       <a href="#/radio" data-r="radio">Inspiration Radio</a>
-      <a href="#/education" data-r="education">Education</a>
+      <a href="#/education" data-r="education" class="post-launch">Education</a>
       <a href="#/support" data-r="support">Support</a>
       <a href="#/about" data-r="about">About</a>
     </nav>
@@ -1158,7 +1165,7 @@
         <p style="margin-top:14px;max-width:280px">Build beats with bricks.</p>
       </div>
       <div><h4>Shop</h4><ul><li><a href="#/products">All products</a></li><li><a href="#/products/grid-pico">Lil Step</a></li><li><a href="#/products/grid">Step One</a></li><li><a href="#/products/grid-ultra">Big Step</a></li></ul></div>
-      <div><h4>Play</h4><ul><li><a href="#/playground">Product Playground</a></li><li><a href="#/radio">Inspiration Radio</a></li><li><a href="#/education">Education</a></li></ul></div>
+      <div><h4>Play</h4><ul><li><a href="#/playground">Playground</a></li><li><a href="#/radio">Inspiration Radio</a></li><li class="post-launch"><a href="#/education">Education</a></li></ul></div>
       <div><h4>Help</h4><ul><li><a href="#/support">Support</a></li><li><a href="#/shipping">Shipping &amp; returns</a></li><li><a href="#/warranty">Warranty</a></li><li><a href="#/contact">Contact</a></li></ul></div>
       <div><h4>Company</h4><ul><li><a href="#/about">About</a></li><li><a href="#/press">Press</a></li><li><a href="#/careers">Careers</a></li><li><a href="#/waitlist">Waitlist</a></li></ul></div>
     </div>
@@ -2414,5 +2421,6 @@
   })();
 </script>
 <script>(()=>{const f=()=>{const a=document.querySelector('#askForm .btn.primary'),c=document.querySelector('.dyk-ctrls');if(!a||!c)return;const h=a.getBoundingClientRect().height;if(h)c.style.setProperty('--ask-h',h+'px')};addEventListener('resize',f);addEventListener('hashchange',()=>setTimeout(f,50));addEventListener('load',f);new ResizeObserver(f).observe(document.body)})();</script>
+<script>(()=>{const b=document.getElementById('menuBtn'),n=document.getElementById('nav');if(!b||!n)return;const f=()=>{const p=b.querySelector('path');if(!p||!n.classList.contains('open'))return;const a=n.querySelector('a:not(.post-launch)');n.style.setProperty('--burger-inset','0px');const d=a.getBoundingClientRect().right-p.getBoundingClientRect().right;n.style.setProperty('--burger-inset',Math.max(0,Math.round(d*10)/10)+'px')};b.addEventListener('click',()=>setTimeout(f,0));addEventListener('resize',f)})();</script>
 </body>
 </html>
