@@ -833,14 +833,17 @@
   .pan-picker .shot.shot-photo.dragging { cursor: grabbing; }
   .pan-field { position: absolute; top: 0; left: 0; height: 100%; width: auto; max-width: none; display: block; will-change: transform; pointer-events: none; -webkit-user-drag: none; }
   .pan-text { display: grid; text-decoration: none; color: inherit; }
-  .pan-text > .pan-item { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; transform: translateY(6px); transition: opacity .28s ease, transform .28s ease; visibility: hidden; }
-  .pan-text > .pan-item.on { opacity: 1; transform: none; visibility: visible; }
+  .pan-text > .pan-item { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; transition: opacity .28s ease, visibility 0s linear .28s; visibility: hidden; }
+  .pan-text > .pan-item.on { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
   .pan-text h3 { margin-top: 0; }
   .pan-text { grid-template-rows: 1fr auto; flex: 1; }
   .pan-text > .card-foot { grid-area: 2 / 1; }
   .pan-stack { display: grid; } .pan-stack > .pan-item { grid-area: 1 / 1; opacity: 0; transition: opacity .28s ease; }
   .pan-stack > .pan-item.on { opacity: 1; }
-  .pan-picker .swipe-dots { display: flex !important; }
+  .pan-picker .shot.shot-photo { aspect-ratio: 1 / 1; margin-bottom: 0; }
+  .pan-picker .pan-dots { display: flex !important; margin: 2px 0 6px; }
+  .pan-picker .pan-dots button::before { background: rgba(18,18,20,0.22) !important; }
+  .pan-picker .pan-dots button[aria-current="true"]::before { background: #121214 !important; }
   .pan-toggle button { font: inherit; font-size: 13px; color: var(--mute); background: none; border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { .pan-text > .pan-item { transition: none; } }
   .pan-picker .shot.shot-photo { background: #ffffff; }
@@ -2626,8 +2629,8 @@
    Swipe or tap a dot and the camera eases to the next product. To revert: delete this script, the
    PROTOTYPE CSS block and img/pan/. Visitors can flip back with the toggle under the dots (remembered). */
 (() => {
-  const FIELD = { src: "img/pan/field.webp?v=1", w: 3120, h: 900, frameW: 1200,
-    centers: { "grid": 600, "grid-pico": 1560, "grid-ultra": 2520 } };
+  const FIELD = { src: "img/pan/field.webp?v=2", w: 4846, h: 1400, frameW: 1400,
+    centers: { "grid-pico": 700, "grid": 2154, "grid-ultra": 4146 }, start: "grid" };
   const SNAP_DIST = 0.18;   // fraction of window width a drag must pass to move on
   const SNAP_VEL = 0.35;    // px/ms flick speed that moves on regardless of distance
   const EDGE = 0.35;        // rubber-band resistance past the first/last product
@@ -2643,14 +2646,16 @@
     const items = cards.map((c) => ({
       id: (c.getAttribute("href") || "").split("/").pop(), href: c.getAttribute("href"),
       name: c.querySelector("h3").textContent, blurb: c.querySelector("p").textContent,
-      price: c.querySelector(".card-foot .price").textContent }));
+      price: c.querySelector(".card-foot .price").textContent }))
+      .filter((it) => it.id in FIELD.centers).sort((a, b) => FIELD.centers[a.id] - FIELD.centers[b.id]);
+    const START = Math.max(0, items.findIndex((it) => it.id === FIELD.start));
     const foot = cards[0].querySelector(".card-foot").cloneNode(true);
-    foot.querySelector(".price").innerHTML = `<span class="pan-stack">${items.map((it, i) => `<span class="pan-item${i ? "" : " on"}">${it.price}</span>`).join("")}</span>`;
+    foot.querySelector(".price").innerHTML = `<span class="pan-stack">${items.map((it, i) => `<span class="pan-item${i === START ? " on" : ""}">${it.price}</span>`).join("")}</span>`;
     const box = document.createElement("div");
     box.className = "pan-picker";
     box.innerHTML = `<div class="card product-card"><div class="shot shot-photo" role="group" aria-roledescription="carousel" aria-label="Products"><img class="pan-field" src="${FIELD.src}" alt="" draggable="false" decoding="async"></div>
-      <a class="pan-text" href="${items[0].href}">${items.map((it, i) => `<div class="pan-item${i ? "" : " on"}" aria-hidden="${i ? "true" : "false"}"><h3>${it.name}</h3><p>${it.blurb}</p></div>`).join("")}<span class="pan-foot"></span></a></div>
-      <div class="swipe-dots">${items.map((it) => `<button type="button" aria-label="Show ${it.name}"></button>`).join("")}</div>
+      <div class="swipe-dots pan-dots">${items.map((it) => `<button type="button" aria-label="Show ${it.name}"></button>`).join("")}</div>
+      <a class="pan-text" href="${items[START].href}">${items.map((it, i) => `<div class="pan-item${i === START ? " on" : ""}" aria-hidden="${i === START ? "false" : "true"}"><h3>${it.name}</h3><p>${it.blurb}</p></div>`).join("")}<span class="pan-foot"></span></a></div>
       <div class="pan-toggle"><button type="button">Prototype: switch to cards</button></div>`;
     const dotsOld = row.nextElementSibling && row.nextElementSibling.classList.contains("swipe-dots") ? row.nextElementSibling : row;
     dotsOld.after(box);
@@ -2666,7 +2671,7 @@
     box.querySelector(".pan-foot").replaceWith(foot);
     const view = box.querySelector(".shot"), img = box.querySelector(".pan-field"), link = box.querySelector(".pan-text");
     const texts = [...box.querySelectorAll(".pan-text > .pan-item")], prices = [...box.querySelectorAll(".pan-stack > .pan-item")], dots = [...box.querySelectorAll(".swipe-dots button")];
-    let idx = 0, x = 0, vw = 1, sc = 1, anim = 0;
+    let idx = START, x = 0, vw = 1, sc = 1, anim = 0;
     // camera x (left edge of the window, in screen px) that centres product i
     const camX = (i) => FIELD.centers[items[i].id] * sc - vw / 2;
     const apply = () => { img.style.transform = `translate3d(${-x}px,0,0)`; };
@@ -2741,7 +2746,7 @@
     };
     surf.addEventListener("pointerup", up); surf.addEventListener("pointercancel", up);
     img.addEventListener("load", layout);
-    layout(); show(0);
+    layout(); show(START);
   });
   const layoutAll = () => document.querySelectorAll(".pan-picker").forEach((b) => b._layout && b._layout());
   addEventListener("resize", layoutAll);
