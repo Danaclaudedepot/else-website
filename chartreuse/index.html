@@ -819,6 +819,34 @@
   #dykMore { background: #f1f58d; color: #121214; }
   .dyk-pause { width: 52px; height: 52px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; color: #121214; }
   .legend .brick-iso { filter: none; }
+  /* ===== Pan product picker (phones). One wide render (img/pan/field.webp) panned behind the card frame. ===== */
+  .pan-picker { display: none; }
+  @media (max-width: 760px) {
+    body.pan-on .grid.swipe, body.pan-on .grid.swipe + .swipe-dots { display: none !important; }
+    body.pan-on .pan-picker { display: flex; }
+  }
+  .pan-picker { flex-direction: column; margin-top: 30px; }
+  .pan-picker .product-card { touch-action: pan-y; }
+  .pan-picker .pan-text { -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .pan-picker .product-card.dragging, .pan-picker .product-card.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+  .pan-picker .shot.shot-photo { position: relative; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; background: #fbfbfb; }
+  .pan-picker .shot.shot-photo.dragging { cursor: grabbing; }
+  .pan-field { position: absolute; top: 0; left: 0; height: 100%; width: auto; max-width: none; display: block; will-change: transform; pointer-events: none; -webkit-user-drag: none; }
+  .pan-text { display: grid; text-decoration: none; color: inherit; }
+  .pan-text > .pan-item { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; transition: opacity .28s ease, visibility 0s linear .28s; visibility: hidden; }
+  .pan-text > .pan-item.on { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
+  .pan-text h3 { margin-top: 0; }
+  .pan-text { grid-template-rows: 1fr auto; flex: 1; }
+  .pan-text > .card-foot { grid-area: 2 / 1; }
+  .pan-stack { display: grid; } .pan-stack > .pan-item { grid-area: 1 / 1; opacity: 0; transition: opacity .28s ease; }
+  .pan-stack > .pan-item.on { opacity: 1; }
+  .pan-picker .shot.shot-photo { aspect-ratio: 1 / 1; margin-bottom: 0; }
+  .pan-picker .pan-dots { display: flex !important; margin: 2px 0 6px; }
+  .pan-picker .pan-dots button::before { background: rgba(18,18,20,0.22) !important; }
+  .pan-picker .pan-dots button[aria-current="true"]::before { background: #121214 !important; }
+  @media (prefers-reduced-motion: reduce) { .pan-text > .pan-item { transition: none; } }
+  .pan-picker .shot.shot-photo { background: #ffffff; }
+  /* ===== /pan picker ===== */
 </style>
 </head>
 <body>
@@ -2261,7 +2289,7 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse") return;
-    const b = e.target.closest(SEL); if (!b) return;
+    const b = e.target.closest(SEL); if (!b || b.closest(".pan-picker")) return; // pan picker: rings only on a tap, never on a swipe
     b.classList.remove("cta-released"); b.classList.add("cta-pressed"); b.dataset.pressAt = String(performance.now());
   });
   const release = (e) => {
@@ -2593,5 +2621,122 @@
 </script>
 <script>(()=>{const f=()=>{const a=document.querySelector('#askForm .btn.primary'),c=document.querySelector('.dyk-ctrls');if(!a||!c)return;const h=a.getBoundingClientRect().height;if(h)c.style.setProperty('--ask-h',h+'px')};addEventListener('resize',f);addEventListener('hashchange',()=>setTimeout(f,50));addEventListener('load',f);new ResizeObserver(f).observe(document.body)})();</script>
 <script>(()=>{const b=document.getElementById('menuBtn'),n=document.getElementById('nav');if(!b||!n)return;const f=()=>{const p=b.querySelector('path');if(!p||!n.classList.contains('open'))return;const a=n.querySelector('a:not(.post-launch)');n.style.setProperty('--burger-inset','0px');const d=a.getBoundingClientRect().right-p.getBoundingClientRect().right;n.style.setProperty('--burger-inset',Math.max(0,Math.round(d*10)/10)+'px')};b.addEventListener('click',()=>setTimeout(f,0));addEventListener('resize',f)})();</script>
+<script>
+/* ===== Pan product picker (phones) =====
+   One wide render (img/pan/field.webp) with all three products; the card frame is a window onto it.
+   Swipe (picture or text) or tap a dot and the camera eases to the next product. Opens on Grid. */
+(() => {
+  const FIELD = { src: "img/pan/field.webp?v=2", w: 4846, h: 1400, frameW: 1400,
+    centers: { "grid-pico": 700, "grid": 2154, "grid-ultra": 4146 }, start: "grid" };
+  const SNAP_DIST = 0.18;   // fraction of window width a drag must pass to move on
+  const SNAP_VEL = 0.35;    // px/ms flick speed that moves on regardless of distance
+  const EDGE = 0.35;        // rubber-band resistance past the first/last product
+  document.body.classList.add("pan-on");
+  const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // ease-in-out cubic
+
+  document.querySelectorAll(".grid.swipe").forEach((row) => {
+    const cards = [...row.querySelectorAll(".product-card")];
+    if (!cards.length) return;
+    const items = cards.map((c) => ({
+      id: (c.getAttribute("href") || "").split("/").pop(), href: c.getAttribute("href"),
+      name: c.querySelector("h3").textContent, blurb: c.querySelector("p").textContent,
+      price: c.querySelector(".card-foot .price").textContent }))
+      .filter((it) => it.id in FIELD.centers).sort((a, b) => FIELD.centers[a.id] - FIELD.centers[b.id]);
+    const START = Math.max(0, items.findIndex((it) => it.id === FIELD.start));
+    const foot = cards[0].querySelector(".card-foot").cloneNode(true);
+    foot.querySelector(".price").innerHTML = `<span class="pan-stack">${items.map((it, i) => `<span class="pan-item${i === START ? " on" : ""}">${it.price}</span>`).join("")}</span>`;
+    const box = document.createElement("div");
+    box.className = "pan-picker";
+    box.innerHTML = `<div class="card product-card"><div class="shot shot-photo" role="group" aria-roledescription="carousel" aria-label="Products"><img class="pan-field" src="${FIELD.src}" alt="" draggable="false" decoding="async"></div>
+      <div class="swipe-dots pan-dots">${items.map((it) => `<button type="button" aria-label="Show ${it.name}"></button>`).join("")}</div>
+      <a class="pan-text" href="${items[START].href}">${items.map((it, i) => `<div class="pan-item${i === START ? " on" : ""}" aria-hidden="${i === START ? "false" : "true"}"><h3>${it.name}</h3><p>${it.blurb}</p></div>`).join("")}<span class="pan-foot"></span></a></div>`;
+    const dotsOld = row.nextElementSibling && row.nextElementSibling.classList.contains("swipe-dots") ? row.nextElementSibling : row;
+    dotsOld.after(box);
+
+    box.querySelector(".pan-foot").replaceWith(foot);
+    const view = box.querySelector(".shot"), img = box.querySelector(".pan-field"), link = box.querySelector(".pan-text");
+    const texts = [...box.querySelectorAll(".pan-text > .pan-item")], prices = [...box.querySelectorAll(".pan-stack > .pan-item")], dots = [...box.querySelectorAll(".swipe-dots button")];
+    let idx = START, x = 0, vw = 1, sc = 1, anim = 0;
+    // camera x (left edge of the window, in screen px) that centres product i
+    const camX = (i) => FIELD.centers[items[i].id] * sc - vw / 2;
+    const apply = () => { img.style.transform = `translate3d(${-x}px,0,0)`; };
+    const show = (i) => {
+      texts.forEach((t, j) => { t.classList.toggle("on", j === i); t.setAttribute("aria-hidden", j === i ? "false" : "true"); });
+      prices.forEach((t, j) => t.classList.toggle("on", j === i));
+      dots.forEach((d, j) => d.setAttribute("aria-current", j === i ? "true" : "false"));
+      link.setAttribute("href", items[i].href);
+    };
+    const layout = () => {
+      vw = view.clientWidth || 1;
+      // field is drawn at the same scale as a card: one 1200-px frame = the window width
+      sc = vw / FIELD.frameW; img.style.height = (FIELD.h * sc) + "px"; img.style.width = (FIELD.w * sc) + "px";
+      cancelAnimationFrame(anim); x = camX(idx); apply();
+    };
+    box._layout = layout;
+    const goTo = (i, v0 = 0) => {
+      i = Math.max(0, Math.min(items.length - 1, i));
+      const from = x, to = camX(i), dist = Math.abs(to - from);
+      const changed = i !== idx; idx = i;
+      if (changed) [...texts, ...prices].forEach((t) => t.classList.remove("on"));
+      dots.forEach((d, j) => d.setAttribute("aria-current", j === i ? "true" : "false"));
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || dist < 1) { x = to; apply(); show(i); return; }
+      const dur = Math.min(900, Math.max(420, 380 + dist / vw * 260)); // longer trips take a little longer
+      const t0 = performance.now(); cancelAnimationFrame(anim);
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / dur); x = from + (to - from) * ease(t); apply();
+        if (t < 1) anim = requestAnimationFrame(step); else show(i);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    dots.forEach((d, j) => d.addEventListener("click", () => goTo(j)));
+    view.tabIndex = 0;
+    view.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") goTo(idx + 1); if (e.key === "ArrowLeft") goTo(idx - 1); });
+
+    // Drag: the image follows the finger; on release, snap by distance or flick speed.
+    let down = null, moved = false;
+    // The whole card (picture and description) takes the swipe; a drag never counts as a tap on the link.
+    const surf = box.querySelector(".product-card");
+    surf.addEventListener("click", (e) => { if (suppress) { e.preventDefault(); e.stopPropagation(); suppress = false; } }, true);
+    let suppress = false;
+    surf.addEventListener("dragstart", (e) => e.preventDefault());
+    surf.addEventListener("pointerdown", (e) => {
+      if (e.button) return; cancelAnimationFrame(anim);
+      down = { target: e.target, x0: e.clientX, y0: e.clientY, cam: x, t: performance.now(), lx: e.clientX, v: 0, axis: null, id: e.pointerId };
+      moved = false; suppress = false;
+    });
+    surf.addEventListener("pointermove", (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const dx = e.clientX - down.x0, dy = e.clientY - down.y0;
+      if (!down.axis) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; down.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; if (down.axis === "x") { surf.setPointerCapture(e.pointerId); surf.classList.add("dragging"); } }
+      if (down.axis !== "x") return;
+      moved = true; suppress = true;
+      const now = performance.now(), dt = Math.max(1, now - down.t);
+      down.v = 0.8 * ((e.clientX - down.lx) / dt) + 0.2 * down.v; down.t = now; down.lx = e.clientX;
+      let nx = down.cam - dx;
+      const lo = camX(0), hi = camX(items.length - 1);
+      if (nx < lo) nx = lo - (lo - nx) * EDGE; if (nx > hi) nx = hi + (nx - hi) * EDGE;
+      x = nx; apply();
+    });
+    const up = (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      const d = down; down = null; surf.classList.remove("dragging");
+      if (!moved && d.axis === null && e.type === "pointerup" && e.pointerType !== "mouse") { surf.classList.remove("cta-released"); surf.classList.add("cta-pressed"); surf.dataset.pressAt = String(performance.now()); }
+      if (d.axis !== "x") { if (!moved && e.type === "pointerup" && view.contains(d.target)) location.hash = items[idx].href; return; }
+      const drag = d.cam - x; // + means camera moved left (toward previous)
+      let i = idx;
+      if (performance.now() - d.t > 80) d.v = 0; // finger stopped before lifting: no flick
+      if (x - camX(idx) > vw * SNAP_DIST || d.v < -SNAP_VEL) i = idx + 1;
+      else if (camX(idx) - x > vw * SNAP_DIST || d.v > SNAP_VEL) i = idx - 1;
+      goTo(i);
+    };
+    surf.addEventListener("pointerup", up); surf.addEventListener("pointercancel", up);
+    img.addEventListener("load", layout);
+    layout(); show(START);
+  });
+  const layoutAll = () => document.querySelectorAll(".pan-picker").forEach((b) => b._layout && b._layout());
+  addEventListener("resize", layoutAll);
+  addEventListener("hashchange", () => requestAnimationFrame(layoutAll));
+})();
+</script>
 </body>
 </html>
