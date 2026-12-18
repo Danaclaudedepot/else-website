@@ -725,7 +725,7 @@
   .nav a.active { background: none; color: var(--ink); font-weight: 800; }
   /* Logo: white letters, brightest-chartreuse square */
   .logo .else-mark--sm { --else-sm-letters: #ffffff; --else-sm-dot: #f1f58d; }
-  .hero h1 .hl { color: #f1f58d; }
+  .hero h1 .hl, h2 .hl { color: #f1f58d; }
   /* Instrument legend: one box, no outline; sample buttons in brightest chartreuse */
   .legend { border: 0; }
   .legend div, .legend > div { background: none; }
@@ -918,7 +918,7 @@
 
   <section class="band">
     <div class="wrap">
-      <h2>Choose your Step.</h2>
+      <h2>Choose your <span class="hl">Step.</span></h2>
       <div class="grid g3 swipe" id="homeProducts" style="margin-top:30px"></div><div class="swipe-dots" data-for="homeProducts"></div>
     </div>
   </section>
