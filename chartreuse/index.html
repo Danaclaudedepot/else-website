@@ -1352,7 +1352,7 @@
       <div class="feature-split">
         <div class="pdp-gallery">
           <figure class="pdp-main">${HERO_FILM[p.id] && VIEWS[p.id][0] === "01-hero" ? `<video id="pdpFilm" muted playsinline preload="auto" poster="img/pdp/${p.id}-01-hero-start.webp" width="1080" height="1080" aria-label="${p.name}: building bricks drop one by one onto the empty Card, left to right, and land on their studs"><source src="img/pdp/${p.id}-01-hero.mp4" type="video/mp4"><source src="img/pdp/${p.id}-01-hero.webm" type="video/webm"></video>` : ""}${VIEWS[p.id].includes(SWAP_FILM) ? `<video id="pdpSwap" muted loop playsinline preload="none" hidden poster="img/pdp/${p.id}-08-swap.webp" width="1080" height="1080" aria-label="${viewAlt(p, SWAP_FILM)}"><source src="img/pdp/${p.id}-08-swap.mp4" type="video/mp4"></video>` : ""}<img id="pdpMain" src="img/pdp/${p.id}-${VIEWS[p.id][0]}.webp" alt="${viewAlt(p, VIEWS[p.id][0])}" width="1400" height="1400"${HERO_FILM[p.id] && VIEWS[p.id][0] === "01-hero" ? " hidden" : ""}></figure>
-          <div class="pdp-thumbs" role="group" aria-label="${p.name} views">${VIEWS[p.id].map((v, i) => `<button type="button" class="pdp-thumb" data-v="${v}" aria-pressed="${i === 0}" aria-label="Show ${viewAlt(p, v).replace(p.name + ", ", "")}"><img src="img/pdp/${p.id}-${v}-t.webp?v=20261217b4" alt="" loading="lazy"></button>`).join("")}</div>
+          <div class="pdp-thumbs" role="group" aria-label="${p.name} views">${VIEWS[p.id].map((v, i) => `<button type="button" class="pdp-thumb" data-v="${v}" aria-pressed="${i === 0}" aria-label="Show ${viewAlt(p, v).replace(p.name + ", ", "")}"><img src="img/pdp/${p.id}-${v}-t.webp?v=20261218c1" alt="" loading="lazy"></button>`).join("")}</div>
         </div>
         <div>
           <h1>${p.name}</h1>
@@ -1410,7 +1410,7 @@
       }
       // Cross-fade: the new view is decoded first, laid over the current one and faded in, so the
       // frame is never empty and nothing blinks.
-      const src = `img/pdp/${p.id}-${v}.webp?v=20261217b4`, tok = (show.tok = (show.tok || 0) + 1);
+      const src = `img/pdp/${p.id}-${v}.webp?v=20261218c1`, tok = (show.tok = (show.tok || 0) + 1);
       const next = new Image(); next.src = src; next.alt = ""; next.className = "pdp-xfade";
       const swap = () => {
         if (tok !== show.tok) return;
